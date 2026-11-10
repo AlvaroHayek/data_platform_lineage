@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/data-platform-lineage/schemas/lineage_event_schema.json",
+  "title": "LineageEvent",
+  "description": "Unidad de información de linaje generada por cada micro-batch de Spark Structured Streaming. RF-L06.",
+  "type": "object",
+  "required": [
+    "event_id", "event_time", "event_type",
+    "job_name", "job_namespace", "run_id",
+    "batch_id", "batch_start_offsets", "batch_end_offsets",
+    "input_datasets", "output_datasets",
+    "status", "duration_ms", "rows_dropped",
+    "processing_lag_ms", "trigger_execution_ms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 único e inmutable. RF-L16."
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp UTC de finalización del micro-batch. RF-L02."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": ["START", "COMPLETE", "FAIL", "REPROCESS"],
+      "description": "Tipo de evento. RF-L16."
+    },
+    "job_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Nombre del job de Spark (ej: silver_commerce_orders)."
+    },
+    "job_namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Entorno de ejecución (ej: prod/databricks)."
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identificador de la StreamingQuery activa."
+    },
+    "batch_id": {
+      "type": "integer",
+      "minimum": -1,
+      "description": "Identificador incremental del micro-batch. Clave de correlación universal. RF-O02."
+    },
+    "batch_start_offsets": {
+      "type": "object",
+      "description": "Offsets de inicio por topic y partición. RF-L03."
+    },
+    "batch_end_offsets": {
+      "type": "object",
+      "description": "Offsets de fin por topic y partición. RF-L03."
+    },
+    "input_datasets": {
+      "type": "array",
+      "description": "Datasets de entrada. RF-L07.",
+      "items": {
+        "type": "object",
+        "required": ["name", "namespace", "path"],
+        "properties": {
+          "name":            {"type": "string"},
+          "namespace":       {"type": "string"},
+          "path":            {"type": "string"},
+          "format":          {"type": "string"},
+          "num_rows_read":   {"type": "integer", "minimum": 0},
+          "num_rows_written":{"type": "integer", "minimum": 0},
+          "delta_version":   {"type": ["integer", "null"]},
+          "min_event_time":  {"type": ["string", "null"]},
+          "max_event_time":  {"type": ["string", "null"]},
+          "schema_version":  {"type": ["string", "null"]}
+        }
+      }
+    },
+    "output_datasets": {
+      "type": "array",
+      "description": "Datasets de salida. Vacío si status=FAILED (RF-L09). RF-L07.",
+      "items": {
+        "type": "object",
+        "required": ["name", "namespace", "path"],
+        "properties": {
+          "name":            {"type": "string"},
+          "namespace":       {"type": "string"},
+          "path":            {"type": "string"},
+          "format":          {"type": "string"},
+          "num_rows_read":   {"type": "integer", "minimum": 0},
+          "num_rows_written":{"type": "integer", "minimum": 0},
+          "delta_version":   {"type": ["integer", "null"]},
+          "min_event_time":  {"type": ["string", "null"]},
+          "max_event_time":  {"type": ["string", "null"]},
+          "schema_version":  {"type": ["string", "null"]}
+        }
+      }
+    },
+    "column_lineage": {
+      "type": "array",
+      "description": "Mapeo columna origen → columna destino. RF-L08.",
+      "items": {
+        "type": "object",
+        "required": ["input_field", "transformation"],
+        "properties": {
+          "input_field":    {"type": "string"},
+          "output_field":   {"type": ["string", "null"]},
+          "transformation": {"type": "string", "enum": ["IDENTITY","CAST","AGGREGATE","DERIVE","FILTER"]}
+        }
+      }
+    },
+    "transformations": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Lista de tipos de operaciones aplicadas."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["RUNNING", "COMPLETED", "FAILED"],
+      "description": "Estado del micro-batch. RF-L09."
+    },
+    "error_message": {
+      "type": ["string", "null"],
+      "maxLength": 2000,
+      "description": "Mensaje de error si status=FAILED. RF-L09."
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Duración total del trigger en ms."
+    },
+    "rows_dropped": {
+      "type": "object",
+      "description": "Registros descartados por causa. RF-L04.",
+      "required": ["watermark", "null_key", "schema_error", "dedup"],
+      "properties": {
+        "watermark":    {"type": "integer", "minimum": 0},
+        "null_key":     {"type": "integer", "minimum": 0},
+        "schema_error": {"type": "integer", "minimum": 0},
+        "dedup":        {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "processing_lag_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Diferencia entre max(event_time) y processing_time en ms."
+    },
+    "trigger_execution_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tiempo de ejecución del trigger de Spark en ms."
+    },
+    "watermark_value": {
+      "type": ["string", "null"],
+      "description": "Valor exacto del watermark activo. RF-L05."
+    }
+  }
+}

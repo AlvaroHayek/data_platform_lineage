@@ -1,0 +1,156 @@
+# Pipeline CI/CD — Data Platform Lineage
+# SRS-NF-O04: despliegue automatizado en 4 etapas
+# SRS-NF-O06: cobertura minima del 80% verificada en cada merge
+
+name: CI/CD Data Platform Lineage
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, develop]
+
+env:
+  PYTHON_VERSION: '3.10'
+  POETRY_VERSION: '1.7.1'
+
+jobs:
+
+  # ── ETAPA 1: CI — en cada push a cualquier rama ───────────────────────────
+  ci:
+    name: CI (Lint + Tests + Schema)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar Poetry
+        run: pip install poetry==${{ env.POETRY_VERSION }}
+
+      - name: Instalar dependencias
+        run: poetry install --with dev
+
+      - name: Formateo (black)
+        run: poetry run black --check src/ tests/
+
+      - name: Linting (flake8)
+        run: poetry run flake8 src/ tests/ --max-line-length=100
+
+      - name: Type checking (mypy)
+        run: poetry run mypy src/
+
+      - name: Tests unitarios con cobertura minima 80%
+        run: poetry run pytest tests/unit/ --cov=src --cov-report=xml --cov-fail-under=80
+
+      - name: Publicar informe de cobertura
+        uses: codecov/codecov-action@v4
+        with:
+          file: coverage.xml
+
+      - name: Validar JSON Schema del LineageEvent
+        run: |
+          poetry run python -c "
+          import json, jsonschema
+          with open('docs/schemas/lineage_event_schema.json') as f:
+              schema = json.load(f)
+          jsonschema.Draft7Validator.check_schema(schema)
+          print('JSON Schema valido')
+          "
+
+      - name: Build del wheel de la libreria
+        run: poetry build
+
+      - name: Guardar artefactos del build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # ── ETAPA 2: deploy-dev — en merge a develop ─────────────────────────────
+  deploy-dev:
+    name: Deploy a Dev + Integration Tests
+    needs: ci
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Configurar Databricks CLI
+        run: |
+          pip install databricks-cli
+          databricks configure --token <<EOF
+          ${{ secrets.DATABRICKS_HOST_DEV }}
+          ${{ secrets.DATABRICKS_TOKEN_DEV }}
+          EOF
+
+      - name: Desplegar en Dev
+        run: databricks bundle deploy --target dev
+
+      - name: Tests de integracion (5 micro-batches con linaje real)
+        run: |
+          pip install poetry
+          poetry install --with dev
+          poetry run pytest tests/integration/ --env=dev --timeout=300 -m integration
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DEV }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DEV }}
+
+  # ── ETAPA 3: deploy-pre — en rama release/* ───────────────────────────────
+  deploy-pre:
+    name: Deploy a Pre + Smoke Test
+    needs: ci
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    environment: preproduction
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Desplegar en Pre
+        run: databricks bundle deploy --target pre
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PRE }}
+
+      - name: Smoke test (SLAs durante 30 minutos)
+        run: |
+          sleep 300  # Esperar 5 minutos para que el pipeline genere datos
+          python tests/smoke/verify_sla.py --env=pre --duration-minutes=30
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PRE }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PRE }}
+
+  # ── ETAPA 4: deploy-prod — en merge a main, con aprobacion manual ─────────
+  deploy-prod:
+    name: Deploy a Prod (Canary)
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production  # Requiere aprobacion manual en GitHub Environments
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Desplegar en Prod
+        run: databricks bundle deploy --target prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PROD }}
+
+      - name: Canary deployment (10% trafico, 10 minutos)
+        run: |
+          python scripts/canary_deploy.py --pct=10 --duration=600
+          python scripts/verify_canary_metrics.py --env=prod
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+
+      - name: Promover al 100% si metricas dentro de SLA
+        run: python scripts/canary_promote.py --pct=100

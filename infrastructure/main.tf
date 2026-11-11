@@ -13,8 +13,8 @@ terraform {
   backend "s3" {
     # Bucket creado manualmente (unico recurso fuera de Terraform)
     # aws s3 mb s3://terraform-state-{account_id}-eu-west-1
-    bucket         = "terraform-state-${var.account_id}-eu-west-1"
-    key            = "data-platform-lineage/${var.environment}/terraform.tfstate"
+    bucket         = "terraform-state-428708742053-eu-west-1"
+    key            = "data-platform-lineage/dev/terraform.tfstate"
     region         = "eu-west-1"
     dynamodb_table = "terraform-state-lock"
     encrypt        = true

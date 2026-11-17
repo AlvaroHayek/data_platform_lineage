@@ -3,8 +3,8 @@
 -- Plataforma de observabilidad y linaje de datos en tiempo real
 -- ============================================================
 
-USE ROLE ACCOUNTADMIN
-USE WAREHOUSE COMPUTE_WH
+USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE COMPUTE_WH;
 
 -- Base de datos y esquema
 CREATE DATABASE IF NOT EXISTS LINEAGE_DB;

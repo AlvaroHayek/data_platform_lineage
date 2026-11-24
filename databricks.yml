@@ -36,7 +36,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.0-py3-none-any.whl
+              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: bronze
           python_wheel_task:
@@ -57,7 +57,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.0-py3-none-any.whl
+              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: silver
           python_wheel_task:
@@ -80,7 +80,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.0-py3-none-any.whl
+              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: gold
           python_wheel_task:

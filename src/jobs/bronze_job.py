@@ -10,7 +10,7 @@ import logging
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, current_timestamp
 from pyspark.sql.avro.functions import from_avro
-from src.lineage.emitter import LineageEmitter
+from lineage.emitter import LineageEmitter
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)

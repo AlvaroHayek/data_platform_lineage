@@ -10,7 +10,7 @@ from pyspark.sql.functions import (
     col, current_timestamp, lit, window,
     sum as _sum, count as _count, avg as _avg, min as _min, max as _max
 )
-from src.lineage.emitter import LineageEmitter
+from lineage.emitter import LineageEmitter
 
 logger = logging.getLogger(__name__)
 

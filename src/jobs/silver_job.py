@@ -12,7 +12,7 @@ import logging
 from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql.functions import col, to_utc_timestamp, current_timestamp
 from pyspark.sql.types import DoubleType, LongType, StringType, TimestampType
-from src.lineage.emitter import LineageEmitter
+from lineage.emitter import LineageEmitter
 
 logger = logging.getLogger(__name__)
 

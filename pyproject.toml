@@ -1,10 +1,19 @@
 [tool.poetry]
-name = "data-platform-lineage"
+name = "data_platform_lineage"
 version = "1.0.0"
-description = "Plataforma de observabilidad y linaje de datos en tiempo real para Spark Structured Streaming"
+description = "Plataforma de observabilidad y linaje de datos en tiempo real"
 authors = ["TFM Big Data - Universidad Europea de Valencia"]
 readme = "README.md"
-packages = [{include = "src"}]
+packages = [
+  {include = "jobs", from = "src"},
+  {include = "lineage", from = "src"},
+  {include = "observability", from = "src"}
+]
+
+[tool.poetry.scripts]
+bronze_job = "jobs.bronze_job:main"
+silver_job = "jobs.silver_job:main"
+gold_job = "jobs.gold_job:main"
 
 [tool.poetry.dependencies]
 python = "^3.10"

@@ -42,6 +42,9 @@ resources:
           python_wheel_task:
             package_name: data_platform_lineage
             entry_point: bronze_job_test
+            parameters:
+              - "--aws-access-key={{secrets/aws/access_key_id}}"
+              - "--aws-secret-key={{secrets/aws/secret_access_key}}"
           environment_key: default
 
     bronze_orders:

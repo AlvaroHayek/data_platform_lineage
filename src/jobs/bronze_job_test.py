@@ -16,9 +16,16 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger(__name__)
 
 
-def generate_test_data(s3_bucket: str, num_records: int = 1000) -> str:
+def generate_test_data(s3_bucket: str, num_records: int = 1000,
+                       aws_key: str = "", aws_secret: str = "") -> str:
     """Genera datos sintéticos de órdenes en S3."""
-    s3 = boto3.client("s3", region_name="eu-west-1")
+    session = boto3.Session(
+        aws_access_key_id=aws_key if aws_key else None,
+        aws_secret_access_key=aws_secret if aws_secret else None,
+        region_name="eu-west-1"
+    )
+    s3 = session.client("s3")
+    
     records = []
     for i in range(num_records):
         records.append({
@@ -51,7 +58,7 @@ def run(args: argparse.Namespace) -> None:
     ))
 
     # Generar datos sintéticos
-    generate_test_data(args.input_bucket, args.num_records)
+    generate_test_data(args.input_bucket, args.num_records, args.aws_access_key, args.aws_secret_key)
 
     # Leer desde S3 con autoLoader
     df_raw = (
@@ -95,6 +102,8 @@ def main():
     parser.add_argument("--cloudwatch-namespace", default="DataPlatform/Streaming/Dev")
     parser.add_argument("--environment", default="dev")
     parser.add_argument("--num-records", type=int, default=1000)
+    parser.add_argument("--aws-access-key", default="")
+    parser.add_argument("--aws-secret-key", default="")
     run(parser.parse_args())
 
 

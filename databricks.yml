@@ -42,12 +42,7 @@ resources:
               - "--trigger-interval=${var.trigger_bronze}"
               - "--lineage-store=s3://lineage-store-dev-428708742053/"
               - "--environment=${var.environment}"
-          new_cluster:
-            spark_version: "15.4.x-scala2.12"
-            node_type_id: "m5.large"
-            num_workers: 1
-            aws_attributes:
-              instance_profile_arn: "arn:aws:iam::428708742053:instance-profile/databricks-bronze-role-dev"
+          environment_key: default
 
     silver_orders:
       name: "Silver Orders [${bundle.target}]"
@@ -64,12 +59,7 @@ resources:
               - "--watermark-delay=${var.watermark_delay}"
               - "--lineage-store=s3://lineage-store-dev-428708742053/"
               - "--environment=${var.environment}"
-          new_cluster:
-            spark_version: "15.4.x-scala2.12"
-            node_type_id: "m5.large"
-            num_workers: 1
-            aws_attributes:
-              instance_profile_arn: "arn:aws:iam::428708742053:instance-profile/databricks-silver-role-dev"
+          environment_key: default
 
     gold_revenue_hourly:
       name: "Gold Revenue Hourly [${bundle.target}]"
@@ -86,12 +76,14 @@ resources:
               - "--watermark-delay=${var.watermark_delay}"
               - "--lineage-store=s3://lineage-store-dev-428708742053/"
               - "--environment=${var.environment}"
-          new_cluster:
-            spark_version: "15.4.x-scala2.12"
-            node_type_id: "m5.large"
-            num_workers: 1
-            aws_attributes:
-              instance_profile_arn: "arn:aws:iam::428708742053:instance-profile/databricks-gold-role-dev"
+          environment_key: default
+
+  environments:
+    default:
+      spec:
+        client: "1"
+        dependencies:
+          - data_platform_lineage
 
 targets:
   dev:
@@ -100,6 +92,7 @@ targets:
     workspace:
       host: https://dbc-5ac4738c-bff6.cloud.databricks.com
       auth_type: pat
+      workspace_id: 7474650343022079
     variables:
       environment: dev
       cloudwatch_namespace: DataPlatform/Streaming/Dev

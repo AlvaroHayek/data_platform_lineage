@@ -12,6 +12,7 @@ packages = [
 
 [tool.poetry.scripts]
 bronze_job = "jobs.bronze_job:main"
+bronze_job_test = "jobs.bronze_job_test:main"
 silver_job = "jobs.silver_job:main"
 gold_job = "jobs.gold_job:main"
 

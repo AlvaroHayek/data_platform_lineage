@@ -29,6 +29,21 @@ variables:
 
 resources:
   jobs:
+    bronze_orders_test:
+      name: "Bronze Orders Test [${bundle.target}]"
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
+      tasks:
+        - task_key: bronze_test
+          python_wheel_task:
+            package_name: data_platform_lineage
+            entry_point: bronze_job_test
+          environment_key: default
+
     bronze_orders:
       name: "Bronze Orders [${bundle.target}]"
       environments:
@@ -43,10 +58,13 @@ resources:
             package_name: data_platform_lineage
             entry_point: bronze_job
             parameters:
+              - "--topic=orders-events-dev"
               - "--output=s3://datalake-dev-428708742053/bronze/orders/"
               - "--checkpoint=s3://checkpoints-dev-428708742053/bronze/orders/"
+              - "--kafka-brokers=localhost:9092"
+              - "--schema-registry=http://localhost:8081"
               - "--trigger-interval=${var.trigger_bronze}"
-              - "--lineage-store=s3://lineage-store-dev-428708742053/"
+              - "--lineage-bucket=lineage-store-dev-428708742053"
               - "--environment=${var.environment}"
           environment_key: default
 

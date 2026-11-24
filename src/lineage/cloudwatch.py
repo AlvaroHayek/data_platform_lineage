@@ -27,7 +27,7 @@ class CloudWatchPublisher:
     """
 
     def __init__(self, namespace: str, job_name: str, environment: str):
-        self.cw = boto3.client("cloudwatch")
+        self.cw = boto3.client("cloudwatch", region_name="eu-west-1")
         self.namespace = namespace
         self.job_name = job_name
         self.environment = environment

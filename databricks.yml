@@ -43,18 +43,12 @@ resources:
             package_name: data_platform_lineage
             entry_point: bronze_job_test
             parameters:
-              - name: --input-bucket
-                default: datalake-dev-428708742053
-              - name: --output
-                default: s3://datalake-dev-428708742053/bronze/orders/
-              - name: --checkpoint
-                default: s3://checkpoints-dev-428708742053/bronze/orders/
-              - name: --lineage-bucket
-                default: lineage-store-dev-428708742053
-              - name: --cloudwatch-namespace
-                default: DataPlatform/Streaming/Dev
-              - name: --environment
-                default: dev
+              - "--input-path=/Workspace/Users/alvarohayekofficialworkspace@gmail.com/input/orders/"
+              - "--output=/Volumes/workspace/bronze/orders/data/"
+              - "--checkpoint=/Volumes/workspace/bronze/orders/checkpoints/"
+              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
+              - "--environment=dev"
           environment_key: default
 
     bronze_orders:

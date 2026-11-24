@@ -5,6 +5,7 @@ import argparse, logging
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, current_timestamp
 from lineage.emitter import LineageEmitter
+from pyspark.sql.types import StructType, StructField, StringType, DoubleType
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -17,12 +18,21 @@ def run(args: argparse.Namespace) -> None:
         cloudwatch_namespace=args.cloudwatch_namespace,
         environment=args.environment,
     ))
+    schema = StructType([
+        StructField("order_id", StringType(), True),
+        StructField("customer_id", StringType(), True),
+        StructField("total_amount", DoubleType(), True),
+        StructField("domain", StringType(), True),
+        StructField("event_time", StringType(), True),
+        StructField("status", StringType(), True),
+    ])
+
     df_raw = (
         spark.readStream
         .format("cloudFiles")
         .option("cloudFiles.format", "json")
-        .option("cloudFiles.schemaLocation", f"{args.checkpoint}/schema")
-        .load(f"s3://{args.input_bucket}/input/orders/")
+        .schema(schema)
+        .load(args.input_path)
     )
     df_bronze = df_raw.select(
         col("order_id"),
@@ -47,9 +57,9 @@ def run(args: argparse.Namespace) -> None:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input-bucket", default="datalake-dev-428708742053")
-    parser.add_argument("--output", default="s3://datalake-dev-428708742053/bronze/orders/")
-    parser.add_argument("--checkpoint", default="s3://checkpoints-dev-428708742053/bronze/orders/")
+    parser.add_argument("--input-path", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/input/orders/")
+    parser.add_argument("--output", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/bronze/orders/")
+    parser.add_argument("--checkpoint", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/checkpoints/bronze/orders/")
     parser.add_argument("--lineage-bucket", default="lineage-store-dev-428708742053")
     parser.add_argument("--cloudwatch-namespace", default="DataPlatform/Streaming/Dev")
     parser.add_argument("--environment", default="dev")

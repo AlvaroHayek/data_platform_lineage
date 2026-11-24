@@ -31,6 +31,12 @@ resources:
   jobs:
     bronze_orders:
       name: "Bronze Orders [${bundle.target}]"
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - data_platform_lineage
       tasks:
         - task_key: bronze
           python_wheel_task:
@@ -46,6 +52,12 @@ resources:
 
     silver_orders:
       name: "Silver Orders [${bundle.target}]"
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - data_platform_lineage
       tasks:
         - task_key: silver
           python_wheel_task:
@@ -63,6 +75,12 @@ resources:
 
     gold_revenue_hourly:
       name: "Gold Revenue Hourly [${bundle.target}]"
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - data_platform_lineage
       tasks:
         - task_key: gold
           python_wheel_task:
@@ -77,13 +95,6 @@ resources:
               - "--lineage-store=s3://lineage-store-dev-428708742053/"
               - "--environment=${var.environment}"
           environment_key: default
-
-  environments:
-    default:
-      spec:
-        client: "1"
-        dependencies:
-          - data_platform_lineage
 
 targets:
   dev:

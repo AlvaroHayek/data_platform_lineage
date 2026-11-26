@@ -97,7 +97,10 @@ class LineageEmitter(StreamingQueryListener):
         # S3LineageWriter y CloudWatchPublisher son adaptadores: sustituibles
         # por implementaciones para Azure Blob Storage o Datadog sin tocar
         # el resto del LineageEmitter
-        self._s3_writer = S3LineageWriter(bucket=s3_bucket, prefix=s3_prefix)
+        self._s3_writer = S3LineageWriter(bucket=s3_bucket, prefix=s3_prefix,
+                                        aws_access_key_id=aws_access_key_id,
+                                        aws_secret_access_key=aws_secret_access_key,
+                                        )
         self._cw_publisher = CloudWatchPublisher(
             namespace=cloudwatch_namespace,
             job_name=job_name,
@@ -543,10 +546,13 @@ def _parse_start_offsets(progress) -> dict:
         desc  = getattr(source, "description", "") or ""
         start = getattr(source, "startOffset", None)
         if start and desc:
-            result[desc] = (
-                start if isinstance(start, dict)
-                else json.loads(str(start))
+            try:
+                result[desc] = (
+                    start if isinstance(start, dict)
+                    else json.loads(str(start))
             )
+            except (json.JSONDecodeError, ValueError):
+                result[desc] = str(start)
     return result
 
 
@@ -558,10 +564,13 @@ def _parse_end_offsets(progress) -> dict:
         desc = getattr(source, "description", "") or ""
         end  = getattr(source, "endOffset", None)
         if end and desc:
-            result[desc] = (
-                end if isinstance(end, dict)
-                else json.loads(str(end))
-            )
+            try:
+                result[desc] = (
+                    end if isinstance(end, dict)
+                    else json.loads(str(end))
+                )
+            except (json.JSONDecodeError, ValueError):
+                result[desc] = str(end)  
     return result
 
 

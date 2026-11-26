@@ -15,9 +15,12 @@ def run(args: argparse.Namespace) -> None:
      
     # Leer credenciales AWS desde Databricks secrets
     try:
+        from pyspark.dbutils import DBUtils
+        dbutils = DBUtils(spark)
         access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
         secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
     except Exception:
+        logger.warning(f"No se pudieron leer secrets AWS: {e}")
         access_key = None
         secret_key = None
         
@@ -70,8 +73,8 @@ def run(args: argparse.Namespace) -> None:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-path", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/input/orders/")
-    parser.add_argument("--output", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/bronze/orders/")
-    parser.add_argument("--checkpoint", default="/Workspace/Users/alvarohayekofficialworkspace@gmail.com/checkpoints/bronze/orders/")
+    parser.add_argument("--output", default="/Volumes/workspace/bronze/orders/data/")
+    parser.add_argument("--checkpoint", default="/Volumes/workspace/bronze/orders/checkpoints/")
     parser.add_argument("--lineage-bucket", default="lineage-store-dev-428708742053")
     parser.add_argument("--cloudwatch-namespace", default="DataPlatform/Streaming/Dev")
     parser.add_argument("--environment", default="dev")

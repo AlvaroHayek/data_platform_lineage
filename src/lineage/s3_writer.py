@@ -19,8 +19,13 @@ class S3LineageWriter:
     RF-L10: s3://lineage-store/{job_name}/{yyyy}/{MM}/{dd}/batch_{id}_{uuid}.json
     """
 
-    def __init__(self, bucket: str, prefix: str = ""):
-        self.s3 = boto3.client("s3")
+    def __init__(self, bucket: str, prefix: str = "",
+                 aws_access_key_id=None, aws_secret_access_key=None):
+        # self.s3 = boto3.client("s3") Usa credenciales del entorno pero no hay ninguna en Databricks
+        self.s3 = boto3.client("s3", region_name="eu-west-1",
+                               aws_access_key_id=aws_access_key_id, 
+                               aws_secret_access_key=aws_secret_access_key,
+                               )
         self.bucket = bucket
         self.prefix = prefix.rstrip("/")
 

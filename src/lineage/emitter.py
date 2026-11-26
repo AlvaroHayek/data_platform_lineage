@@ -97,10 +97,15 @@ class LineageEmitter(StreamingQueryListener):
         # S3LineageWriter y CloudWatchPublisher son adaptadores: sustituibles
         # por implementaciones para Azure Blob Storage o Datadog sin tocar
         # el resto del LineageEmitter
-        self._s3_writer = S3LineageWriter(bucket=s3_bucket, prefix=s3_prefix,
-                                        aws_access_key_id=aws_access_key_id,
-                                        aws_secret_access_key=aws_secret_access_key,
-                                        )
+        #self._s3_writer = S3LineageWriter(bucket=s3_bucket, prefix=s3_prefix,
+        #                                aws_access_key_id=aws_access_key_id,
+        #                                aws_secret_access_key=aws_secret_access_key,
+        #                                )
+        # Antiguo writer de s3
+        from .delta_writer import DeltaLineageWriter
+        self._s3_writer = DeltaLineageWriter(table="workspace.lineage.events")
+        # Writer de S3 para escribir LineageEvents en una tabla Delta de Unity Catalog.
+        
         self._cw_publisher = CloudWatchPublisher(
             namespace=cloudwatch_namespace,
             job_name=job_name,

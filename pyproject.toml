@@ -9,6 +9,9 @@ packages = [
   {include = "lineage", from = "src"},
   {include = "observability", from = "src"}
 ]
+include = [
+    {path = "docs/schemas/lineage_event_schema.json"}
+]
 
 [tool.poetry.scripts]
 bronze_job = "jobs.bronze_job:main"

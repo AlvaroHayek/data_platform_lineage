@@ -4,22 +4,19 @@ docs/schemas/lineage_event_schema.json antes de escribir en S3.
 """
 import json
 import os
+from importlib.resources import files
 from typing import Union
 from jsonschema import validate, ValidationError
 from .models import LineageEvent
 
-
-_SCHEMA_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "docs", "schemas", "lineage_event_schema.json"
-)
 _schema: dict = {}
 
 
 def _load_schema() -> dict:
     global _schema
     if not _schema:
-        with open(_SCHEMA_PATH, "r") as f:
-            _schema = json.load(f)
+        schema_text = files("lineage.schemas").joinpath("lineage_event_schema.json").read_text()
+        _schema = json.loads(schema_text)
     return _schema
 
 

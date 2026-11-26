@@ -85,18 +85,18 @@ resources:
             dependencies:
               - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
-        - task_key: silver
+        - task_key: silver_task
           python_wheel_task:
             package_name: data_platform_lineage
             entry_point: silver_job
             parameters:
               - "--input=s3://datalake-dev-428708742053/bronze/orders/"
-              - "--output=s3://datalake-dev-428708742053/silver/commerce/orders/"
+              - "--output=s3://datalake-dev-428708742053/silver/orders/"
               - "--checkpoint=s3://checkpoints-dev-428708742053/silver/orders/"
-              - "--trigger-interval=${var.trigger_silver}"
-              - "--watermark-delay=${var.watermark_delay}"
-              - "--lineage-store=s3://lineage-store-dev-428708742053/"
-              - "--environment=${var.environment}"
+              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
+              - "--environment=dev"
+              - "--trigger-interval=availableNow"
           environment_key: default
 
     gold_revenue_hourly:

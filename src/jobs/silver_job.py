@@ -78,12 +78,24 @@ def apply_silver_transformations(df: DataFrame, args: argparse.Namespace) -> Dat
 def run(args: argparse.Namespace) -> None:
     spark = SparkSession.builder.getOrCreate()
 
+    try:
+        from pyspark.dbutils import DBUtils
+        dbutils = DBUtils(spark)
+        access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
+        secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
+    except Exception as e:
+        logger.warning(f"No se pudieron leer secrets AWS: {e}")
+        access_key = None
+        secret_key = None
+    
     # SRS-F-L01: captura transparente del linaje
     spark.streams.addListener(LineageEmitter(
         job_name=f"silver_{args.domain}_{args.entity}",
         s3_bucket=args.lineage_bucket,
         cloudwatch_namespace=args.cloudwatch_namespace,
         environment=args.environment,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
     ))
 
     df_bronze = spark.readStream.format("delta").load(args.input)

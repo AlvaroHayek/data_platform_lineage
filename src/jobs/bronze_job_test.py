@@ -12,12 +12,24 @@ logger = logging.getLogger(__name__)
 
 def run(args: argparse.Namespace) -> None:
     spark = SparkSession.builder.getOrCreate()
+     
+    # Leer credenciales AWS desde Databricks secrets
+    try:
+        access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
+        secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
+    except Exception:
+        access_key = None
+        secret_key = None
+        
     spark.streams.addListener(LineageEmitter(
         job_name="bronze_orders_test",
         s3_bucket=args.lineage_bucket,
         cloudwatch_namespace=args.cloudwatch_namespace,
         environment=args.environment,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
     ))
+    
     schema = StructType([
         StructField("order_id", StringType(), True),
         StructField("customer_id", StringType(), True),

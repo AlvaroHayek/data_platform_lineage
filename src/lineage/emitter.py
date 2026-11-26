@@ -22,6 +22,7 @@ import json
 import logging
 import time
 import uuid
+import boto3
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Optional
@@ -77,12 +78,21 @@ class LineageEmitter(StreamingQueryListener):
         s3_prefix: str = "",
         max_retries: int = 3,
         thread_pool_size: int = 2,
+        aws_access_key_id=None, 
+        aws_secret_access_key=None,
     ):
         self.job_name = job_name
         self.job_namespace = f"{environment}/databricks"
         self.environment = environment
         self.max_retries = max_retries
 
+        self._s3 = boto3.client(
+            "s3",
+            region_name="eu-west-1",
+            aws_access_key_id=aws_access_key_id,
+            aws_secret_access_key=aws_secret_access_key,
+        )
+        
         # Componentes de escritura (intercambiables — Principio 9: portabilidad)
         # S3LineageWriter y CloudWatchPublisher son adaptadores: sustituibles
         # por implementaciones para Azure Blob Storage o Datadog sin tocar

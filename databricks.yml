@@ -51,6 +51,7 @@ resources:
               - "--environment=dev"
           environment_key: default
 
+
     bronze_orders:
       name: "Bronze Orders [${bundle.target}]"
       environments:

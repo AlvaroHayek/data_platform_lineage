@@ -97,7 +97,9 @@ class LineageEmitter(StreamingQueryListener):
         # S3LineageWriter y CloudWatchPublisher son adaptadores: sustituibles
         # por implementaciones para Azure Blob Storage o Datadog sin tocar
         # el resto del LineageEmitter
-        #self._s3_writer = S3LineageWriter(bucket=s3_bucket, prefix=s3_prefix,
+        #self._s3_writer = S3LineageWriter(
+        #                               bucket=s3_bucket, 
+        #                              prefix=s3_prefix,
         #                                aws_access_key_id=aws_access_key_id,
         #                                aws_secret_access_key=aws_secret_access_key,
         #                                )

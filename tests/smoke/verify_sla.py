@@ -23,9 +23,9 @@ def verify_sla(env: str, duration_minutes: int = 30) -> bool:
     violations = []
 
     jobs = {
-        f"bronze_orders": SLA_BRONZE_P95_MS,
-        f"silver_commerce_orders": SLA_SILVER_P95_MS,
-        f"gold_commerce_revenue_hourly": SLA_GOLD_P95_MS,
+        "bronze_orders": SLA_BRONZE_P95_MS,
+        "silver_commerce_orders": SLA_SILVER_P95_MS,
+        "gold_commerce_revenue_hourly": SLA_GOLD_P95_MS,
     }
 
     for job_name, sla_ms in jobs.items():

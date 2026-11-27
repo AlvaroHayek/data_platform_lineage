@@ -41,10 +41,12 @@ def test_lineage_events_generated_for_5_batches(dev_config):
         input_rows = sum(d.get("num_rows_read", 0) for d in event["input_datasets"])
         output_rows = sum(d.get("num_rows_written", 0) for d in event["output_datasets"])
         drops = event["rows_dropped"]
-        total_drops = drops["watermark"] + drops["null_key"] + drops["schema_error"] + drops["dedup"]
-        assert input_rows - output_rows - total_drops == 0, (
-            f"Invariante violada: {input_rows} - {output_rows} - {total_drops} != 0"
+        total_drops = (
+            drops["watermark"] + drops["null_key"] + drops["schema_error"] + drops["dedup"]
         )
+        assert (
+            input_rows - output_rows - total_drops == 0
+        ), f"Invariante violada: {input_rows} - {output_rows} - {total_drops} != 0"
 
 
 @pytest.mark.integration
@@ -58,6 +60,7 @@ def test_failed_batch_lineage_event_has_empty_output(dev_config):
 def _wait_for_lineage_events(s3, bucket, job_name, expected_count, timeout_seconds):
     """Espera hasta que aparezcan N LineageEvents en S3 o se agote el timeout."""
     from datetime import datetime, timezone
+
     deadline = time.time() + timeout_seconds
     while time.time() < deadline:
         events = _list_recent_events(s3, bucket, job_name)
@@ -70,6 +73,7 @@ def _wait_for_lineage_events(s3, bucket, job_name, expected_count, timeout_secon
 def _list_recent_events(s3, bucket, job_name):
     """Lista los LineageEvents del job en el día actual."""
     from datetime import datetime, timezone
+
     dt = datetime.now(timezone.utc)
     prefix = f"{job_name}/{dt.year}/{dt.month:02d}/{dt.day:02d}/"
     try:

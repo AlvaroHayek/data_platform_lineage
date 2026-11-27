@@ -30,6 +30,7 @@ logger = logging.getLogger(__name__)
 try:
     from pyspark.sql.streaming import StreamingQueryListener
     from pyspark.sql.streaming import QueryProgressEvent, QueryTerminatedEvent
+
     _PYSPARK_AVAILABLE = True
 except ImportError:
     StreamingQueryListener = object
@@ -173,9 +174,7 @@ class LineageEmitter(StreamingQueryListener):
         desde Spark 2.4.
         """
         state_ops = getattr(progress, "stateOperators", None) or []
-        watermark_drops = sum(
-            getattr(op, "numRowsDroppedByWatermark", 0) for op in state_ops
-        )
+        watermark_drops = sum(getattr(op, "numRowsDroppedByWatermark", 0) for op in state_ops)
         return RowsDropped(
             watermark=watermark_drops,
             null_key=self._count_null_drops(progress),
@@ -244,12 +243,12 @@ class LineageEmitter(StreamingQueryListener):
                 return  # Éxito — salir del bucle
 
             except Exception as e:
-                wait_s = 2 ** attempt  # Backoff exponencial: 1s, 2s, 4s
+                wait_s = 2**attempt  # Backoff exponencial: 1s, 2s, 4s
                 level = logging.WARNING if attempt < self.max_retries - 1 else logging.ERROR
                 logger.log(
                     level,
                     f"[RF-L14] Reintento {attempt + 1}/{self.max_retries} "
-                    f"(batch_id={event.batch_id}): {e}"
+                    f"(batch_id={event.batch_id}): {e}",
                 )
                 if attempt < self.max_retries - 1:
                     time.sleep(wait_s)
@@ -262,6 +261,7 @@ class LineageEmitter(StreamingQueryListener):
 
 
 # ── Funciones de extracción desde StreamingQueryProgress ─────────────────────
+
 
 def _parse_start_offsets(progress) -> dict:
     """RF-L03: extrae los offsets de inicio por topic y partición."""
@@ -294,15 +294,17 @@ def _build_input_datasets(progress) -> list:
     for source in sources:
         num_rows = getattr(source, "numInputRows", 0)
         event_time = getattr(progress, "eventTime", {}) or {}
-        datasets.append(DatasetInfo(
-            name=getattr(source, "description", "unknown"),
-            namespace="kafka",
-            path=getattr(source, "description", ""),
-            format="kafka",
-            num_rows_read=num_rows,
-            min_event_time=event_time.get("min"),
-            max_event_time=event_time.get("max"),
-        ))
+        datasets.append(
+            DatasetInfo(
+                name=getattr(source, "description", "unknown"),
+                namespace="kafka",
+                path=getattr(source, "description", ""),
+                format="kafka",
+                num_rows_read=num_rows,
+                min_event_time=event_time.get("min"),
+                max_event_time=event_time.get("max"),
+            )
+        )
     return datasets
 
 
@@ -312,13 +314,15 @@ def _build_output_datasets(progress) -> list:
     if not sink:
         return []
     num_rows = getattr(progress, "numOutputRows", 0)
-    return [DatasetInfo(
-        name=getattr(sink, "description", "unknown"),
-        namespace="s3",
-        path=getattr(sink, "description", ""),
-        format="delta",
-        num_rows_written=num_rows,
-    )]
+    return [
+        DatasetInfo(
+            name=getattr(sink, "description", "unknown"),
+            namespace="s3",
+            path=getattr(sink, "description", ""),
+            format="delta",
+            num_rows_written=num_rows,
+        )
+    ]
 
 
 def _extract_column_lineage(progress) -> list:
@@ -361,6 +365,7 @@ def _get_trigger_execution_ms(progress) -> int:
 
 class _MockProgress:
     """Objeto mock para tests y para onQueryTerminated sin progreso previo."""
+
     batchId = -1
     sources = []
     stateOperators = []

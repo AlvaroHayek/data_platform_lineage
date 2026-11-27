@@ -23,11 +23,17 @@ def create_all_alarms(
     cw = boto3.client("cloudwatch")
     for job_name in job_names:
         _create_batch_failed_alarm(cw, namespace, job_name, sns_topic_arn, environment)
-        _create_consumer_lag_alarm(cw, namespace, job_name, sns_topic_arn, environment, consumer_lag_threshold)
+        _create_consumer_lag_alarm(
+            cw, namespace, job_name, sns_topic_arn, environment, consumer_lag_threshold
+        )
         _create_watermark_drop_alarm(cw, namespace, job_name, sns_topic_arn, environment)
         _create_schema_error_alarm(cw, namespace, job_name, sns_topic_arn, environment)
-        _create_trigger_saturation_alarm(cw, namespace, job_name, sns_topic_arn, environment, trigger_interval_seconds)
-        _create_watermark_stalled_alarm(cw, namespace, job_name, sns_topic_arn, environment, watermark_tolerance_ms)
+        _create_trigger_saturation_alarm(
+            cw, namespace, job_name, sns_topic_arn, environment, trigger_interval_seconds
+        )
+        _create_watermark_stalled_alarm(
+            cw, namespace, job_name, sns_topic_arn, environment, watermark_tolerance_ms
+        )
     logger.info(f"6 alarmas creadas para {len(job_names)} jobs en entorno {environment}")
 
 
@@ -77,10 +83,30 @@ def _create_watermark_drop_alarm(cw, ns, job, sns_arn, env):
         AlarmDescription=f"[RF-O09] Descarte por watermark > 0.1% en {job}. Revisar tolerancia.",
         Namespace=ns,
         Metrics=[
-            {"Id": "drops", "MetricStat": {"Metric": {"Namespace": ns, "MetricName": "rows_dropped_watermark",
-             "Dimensions": [{"Name": "job_name", "Value": job}]}, "Period": 60, "Stat": "Sum"}},
-            {"Id": "reads", "MetricStat": {"Metric": {"Namespace": ns, "MetricName": "input_rows_per_second",
-             "Dimensions": [{"Name": "job_name", "Value": job}]}, "Period": 60, "Stat": "Sum"}},
+            {
+                "Id": "drops",
+                "MetricStat": {
+                    "Metric": {
+                        "Namespace": ns,
+                        "MetricName": "rows_dropped_watermark",
+                        "Dimensions": [{"Name": "job_name", "Value": job}],
+                    },
+                    "Period": 60,
+                    "Stat": "Sum",
+                },
+            },
+            {
+                "Id": "reads",
+                "MetricStat": {
+                    "Metric": {
+                        "Namespace": ns,
+                        "MetricName": "input_rows_per_second",
+                        "Dimensions": [{"Name": "job_name", "Value": job}],
+                    },
+                    "Period": 60,
+                    "Stat": "Sum",
+                },
+            },
             {"Id": "drop_rate", "Expression": "drops / reads", "Label": "Watermark Drop Rate"},
         ],
         Period=60,

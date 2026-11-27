@@ -10,10 +10,11 @@ import json
 import time
 from datetime import datetime, timezone
 
-SLA_BRONZE_P95_MS = 90_000    # SRS-NF-R01 Capa Bronze: 90 segundos
-SLA_SILVER_P95_MS = 420_000   # SRS-NF-R01 Capa Silver: 7 minutos
-SLA_GOLD_P95_MS = 1_200_000   # SRS-NF-R01 Capa Gold: 20 minutos
-SLA_LINEAGE_P95_MS = 30_000   # SRS-NF-R03: 30 segundos
+SLA_BRONZE_P95_MS = 90_000  # SRS-NF-R01 Capa Bronze: 90 segundos
+SLA_SILVER_P95_MS = 420_000  # SRS-NF-R01 Capa Silver: 7 minutos
+SLA_GOLD_P95_MS = 1_200_000  # SRS-NF-R01 Capa Gold: 20 minutos
+SLA_LINEAGE_P95_MS = 30_000  # SRS-NF-R03: 30 segundos
+
 
 def verify_sla(env: str, duration_minutes: int = 30) -> bool:
     """
@@ -36,8 +37,7 @@ def verify_sla(env: str, duration_minutes: int = 30) -> bool:
             continue
         if p95 > sla_ms:
             violations.append(
-                f"{job_name}: p95={p95}ms > SLA={sla_ms}ms "
-                f"({p95/sla_ms*100:.1f}% del SLA)"
+                f"{job_name}: p95={p95}ms > SLA={sla_ms}ms " f"({p95/sla_ms*100:.1f}% del SLA)"
             )
             print(f"[FAIL] {violations[-1]}")
         else:
@@ -57,8 +57,11 @@ def _get_p95_duration(cw, job_name, env, duration_minutes):
     """Obtiene el percentil 95 de batch_duration_ms para el job."""
     try:
         end = datetime.now(timezone.utc)
-        start = end.replace(minute=end.minute - duration_minutes) if end.minute >= duration_minutes \
-                else end.replace(hour=end.hour - 1, minute=end.minute + 60 - duration_minutes)
+        start = (
+            end.replace(minute=end.minute - duration_minutes)
+            if end.minute >= duration_minutes
+            else end.replace(hour=end.hour - 1, minute=end.minute + 60 - duration_minutes)
+        )
         response = cw.get_metric_statistics(
             Namespace="DataPlatform/Streaming",
             MetricName="batch_duration_ms",

@@ -18,8 +18,10 @@ logger = logging.getLogger(__name__)
 
 # Añadir estas 4 funciones puras ANTES de apply_silver_transformations()
 
+
 def apply_watermark(df: DataFrame, watermark_delay: str) -> DataFrame:
     return df.withWatermark("event_time", watermark_delay)
+
 
 def apply_casts(df: DataFrame) -> DataFrame:
     if "unit_price" in [f.name for f in df.schema.fields]:
@@ -28,16 +30,18 @@ def apply_casts(df: DataFrame) -> DataFrame:
         df = df.withColumn("quantity", col("quantity").cast(LongType()))
     return df
 
+
 def filter_null_keys(df: DataFrame, primary_key: str) -> DataFrame:
     return df.filter(col(primary_key).isNotNull())
+
 
 def normalize_timestamps_utc(df: DataFrame) -> DataFrame:
     if "event_time" in [f.name for f in df.schema.fields]:
         df = df.withColumn(
-            "event_time_utc",
-            to_utc_timestamp(col("event_time").cast(TimestampType()), "UTC")
+            "event_time_utc", to_utc_timestamp(col("event_time").cast(TimestampType()), "UTC")
         )
     return df
+
 
 def apply_silver_transformations(df: DataFrame, args: argparse.Namespace) -> DataFrame:
     """
@@ -54,7 +58,7 @@ def apply_silver_transformations(df: DataFrame, args: argparse.Namespace) -> Dat
     # Delta Lake con mergeSchema=false rechaza la escritura si el schema cambia
     # La detección ocurre en la escritura, no aquí (por eso schema_error puede ser > 0)
     df = df.withColumn("event_time", to_timestamp(col("event_time")))
-    
+
     # Transformación 2: Aplicación del watermark (SRS-F-P06)
     # IMPORTANTE: el watermark debe aplicarse ANTES de cualquier operación stateful
     df = apply_watermark(df, args.watermark_delay)
@@ -81,6 +85,7 @@ def run(args: argparse.Namespace) -> None:
 
     try:
         from pyspark.dbutils import DBUtils
+
         dbutils = DBUtils(spark)
         access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
         secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
@@ -88,16 +93,18 @@ def run(args: argparse.Namespace) -> None:
         logger.warning(f"No se pudieron leer secrets AWS: {e}")
         access_key = None
         secret_key = None
-    
+
     # SRS-F-L01: captura transparente del linaje
-    spark.streams.addListener(LineageEmitter(
-        job_name=f"silver_{args.domain}_{args.entity}",
-        s3_bucket=args.lineage_bucket,
-        cloudwatch_namespace=args.cloudwatch_namespace,
-        environment=args.environment,
-        aws_access_key_id=access_key,
-        aws_secret_access_key=secret_key,
-    ))
+    spark.streams.addListener(
+        LineageEmitter(
+            job_name=f"silver_{args.domain}_{args.entity}",
+            s3_bucket=args.lineage_bucket,
+            cloudwatch_namespace=args.cloudwatch_namespace,
+            environment=args.environment,
+            aws_access_key_id=access_key,
+            aws_secret_access_key=secret_key,
+        )
+    )
 
     df_bronze = spark.readStream.format("delta").load(args.input)
     df_silver = apply_silver_transformations(df_bronze, args)
@@ -107,10 +114,9 @@ def run(args: argparse.Namespace) -> None:
     # Delta Lake rechaza la escritura → SchemaIncompatibleException
     # → capturado por onQueryTerminated → LineageEvent con status=FAILED
     query = (
-        df_silver.writeStream
-        .format("delta")
+        df_silver.writeStream.format("delta")
         .outputMode("append")
-        .trigger(availableNow=True) # Hacer que el trigger de run termine solo
+        .trigger(availableNow=True)  # Hacer que el trigger de run termine solo
         .option("checkpointLocation", args.checkpoint)
         .option("mergeSchema", "false")  # SRS-F-P12: schema enforcement activo
         .start(args.output)

@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 def _fetch_schema_from_registry(registry_url: str, topic: str) -> str:
     """SRS-F-P02: obtiene el schema Avro del Schema Registry."""
     import requests
+
     url = f"{registry_url}/subjects/{topic}-value/versions/latest"
     response = requests.get(url, timeout=10)
     response.raise_for_status()
@@ -31,12 +32,14 @@ def run(args: argparse.Namespace) -> None:
     # SRS-F-L01: captura transparente — UNA SOLA LÍNEA, sin tocar la lógica de negocio.
     # El job no sabe que existe el LineageEmitter lo que puede hacer que el job sea
     # totalmente agnóstico a la plataforma de linaje.
-    spark.streams.addListener(LineageEmitter(
-        job_name=f"bronze_{args.topic.replace('-', '_')}",
-        s3_bucket=args.lineage_bucket,
-        cloudwatch_namespace=args.cloudwatch_namespace,
-        environment=args.environment,
-    ))
+    spark.streams.addListener(
+        LineageEmitter(
+            job_name=f"bronze_{args.topic.replace('-', '_')}",
+            s3_bucket=args.lineage_bucket,
+            cloudwatch_namespace=args.cloudwatch_namespace,
+            environment=args.environment,
+        )
+    )
 
     # SRS-F-P02: schema Avro desde Schema Registry (cacheado localmente).
     # La caché evita que se haga una llamada HTTP al Schema Registry por cada mensaje.
@@ -46,8 +49,7 @@ def run(args: argparse.Namespace) -> None:
 
     # SRS-F-P01: lectura desde Kafka con TLS obligatorio (SRS-NF-S05)
     df_raw = (
-        spark.readStream
-        .format("kafka")
+        spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", args.kafka_brokers)
         .option("subscribe", args.topic)
         .option("startingOffsets", args.starting_offsets)
@@ -71,8 +73,7 @@ def run(args: argparse.Namespace) -> None:
     # mergeSchema: false - Bronze no acepta cambios en el schema pues modificaría el
     # contrato de datos raw
     query = (
-        df_bronze.writeStream
-        .format("delta")
+        df_bronze.writeStream.format("delta")
         .outputMode("append")
         .trigger(processingTime=args.trigger_interval)
         .option("checkpointLocation", args.checkpoint)
@@ -83,7 +84,8 @@ def run(args: argparse.Namespace) -> None:
     logger.info(f"Bronze job iniciado: topic={args.topic}, output={args.output}")
     spark.streams.awaitAnyTermination()
 
-# Se deben añadir todos los argumentos al lado de la ejecución 
+
+# Se deben añadir todos los argumentos al lado de la ejecución
 # "python -m src.jobs.silver_job" para procesar adecuadamente el job.
 def main():
     parser = argparse.ArgumentParser(description="Bronze Job")

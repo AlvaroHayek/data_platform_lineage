@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 _cb_open = False
 _cb_open_until = 0.0
 _cb_failures = 0
-CB_THRESHOLD = 3    # fallos consecutivos para abrir
-CB_TIMEOUT = 60.0   # segundos con el circuit breaker abierto
+CB_THRESHOLD = 3  # fallos consecutivos para abrir
+CB_TIMEOUT = 60.0  # segundos con el circuit breaker abierto
 
 
 class CloudWatchPublisher:
@@ -54,14 +54,11 @@ class CloudWatchPublisher:
         t_start = time.monotonic()
 
         # SRS-F-O02: dimensiones CON batch_id (métricas de estado y calidad)
-        dims_with_batch = self.base_dims + [
-            {"Name": "batch_id", "Value": str(event.batch_id)}
-        ]
+        dims_with_batch = self.base_dims + [{"Name": "batch_id", "Value": str(event.batch_id)}]
 
         metrics = [
             # ── CON batch_id (correlación con LineageEvent) ────────────────
-            self._m("batch_status",
-                    0 if event.status == "COMPLETED" else 1, dims_with_batch),
+            self._m("batch_status", 0 if event.status == "COMPLETED" else 1, dims_with_batch),
             self._m("batch_duration_ms", event.duration_ms, dims_with_batch),
             self._m("rows_dropped_watermark", event.rows_dropped.watermark, dims_with_batch),
             self._m("rows_dropped_schema", event.rows_dropped.schema_error, dims_with_batch),
@@ -82,7 +79,7 @@ class CloudWatchPublisher:
             emit_ms = (time.monotonic() - t_start) * 1000
             self.cw.put_metric_data(
                 Namespace=self.namespace,
-                MetricData=[self._m("lineage_emission_duration_ms", emit_ms, self.base_dims)]
+                MetricData=[self._m("lineage_emission_duration_ms", emit_ms, self.base_dims)],
             )
 
         except Exception as e:
@@ -92,7 +89,9 @@ class CloudWatchPublisher:
             if _cb_failures >= CB_THRESHOLD:
                 _cb_open = True
                 _cb_open_until = time.monotonic() + CB_TIMEOUT
-                logger.error(f"Circuit breaker ABIERTO por {CB_TIMEOUT}s tras {_cb_failures} fallos")
+                logger.error(
+                    f"Circuit breaker ABIERTO por {CB_TIMEOUT}s tras {_cb_failures} fallos"
+                )
 
     def _m(self, name: str, value: float, dims: List[dict]) -> dict:
         return {

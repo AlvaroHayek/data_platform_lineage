@@ -7,8 +7,15 @@ import argparse
 import logging
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
-    col, current_timestamp, lit, window,
-    sum as _sum, count as _count, avg as _avg, min as _min, max as _max
+    col,
+    current_timestamp,
+    lit,
+    window,
+    sum as _sum,
+    count as _count,
+    avg as _avg,
+    min as _min,
+    max as _max,
 )
 from lineage.emitter import LineageEmitter
 
@@ -20,32 +27,34 @@ def run(args: argparse.Namespace) -> None:
 
     try:
         from pyspark.dbutils import DBUtils
+
         dbutils = DBUtils(spark)
         access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
         secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
-    except Exception as e:    
+    except Exception as e:
         logger.warning(f"No se pudieron leer secrets AWS: {e}")
         access_key = None
         secret_key = None
-        
-    spark.streams.addListener(LineageEmitter(
-        job_name=f"gold_{args.domain}_{args.entity}",
-        s3_bucket=args.lineage_bucket,
-        cloudwatch_namespace=args.cloudwatch_namespace,
-        environment=args.environment,
-        aws_access_key_id=access_key,
-        aws_secret_access_key=secret_key,
-    ))
+
+    spark.streams.addListener(
+        LineageEmitter(
+            job_name=f"gold_{args.domain}_{args.entity}",
+            s3_bucket=args.lineage_bucket,
+            cloudwatch_namespace=args.cloudwatch_namespace,
+            environment=args.environment,
+            aws_access_key_id=access_key,
+            aws_secret_access_key=secret_key,
+        )
+    )
 
     df_silver = spark.readStream.format("delta").load(args.input)
 
     # SRS-F-P13: tumbling window de 1 hora con watermark
     # No se emite la ventana de las 12:00 a 13:00 hasta que el watermark
-    # supera las 13:00, lo que ocurre cuando llegan eventos con 
+    # supera las 13:00, lo que ocurre cuando llegan eventos con
     # event_time > 13:30 (max_event_time - watermark_delay de 30 min)
     df_gold = (
-        df_silver
-        .withColumn("event_time_utc", col("event_time_utc").cast("timestamp"))
+        df_silver.withColumn("event_time_utc", col("event_time_utc").cast("timestamp"))
         .withWatermark("event_time_utc", args.watermark_delay)
         .groupBy(
             # Con window se crea la columna struct con el start y el end
@@ -70,8 +79,7 @@ def run(args: argparse.Namespace) -> None:
 
     # Escritura en S3 Gold → S3 Event Notification → Snowpipe → Snowflake
     query = (
-        df_gold.writeStream
-        .format("delta")
+        df_gold.writeStream.format("delta")
         .outputMode("append")
         # outputMode de tipo append en Gold con watermark:
         # Spark emite una sola vez el resultado de cada ventana,

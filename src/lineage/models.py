@@ -13,6 +13,7 @@ import uuid
 @dataclass
 class DatasetInfo:
     """SRS-F-L06: describe un dataset de entrada o salida de un micro-batch."""
+
     name: str
     namespace: str
     path: str
@@ -31,6 +32,7 @@ class DatasetInfo:
 @dataclass
 class ColumnLineageEntry:
     """SRS-F-L06: mapea campo origen -> campo destino con tipo de transformación."""
+
     input_field: str
     output_field: Optional[str]
     transformation: str  # IDENTITY | CAST | AGGREGATE | DERIVE | FILTER
@@ -45,6 +47,7 @@ class RowsDropped:
     SRS-F-L04: desglose de registros descartados por causa.
     Invariante: input_rows - output_rows - total == 0
     """
+
     watermark: int = 0
     null_key: int = 0
     schema_error: int = 0
@@ -64,31 +67,32 @@ class LineageEvent:
     Unidad de información de linaje — 22 campos en 3 bloques.
     SRS-F-L05: modelo completo. RF-L16: event_id inmutable (UUID v4).
     """
+
     # Bloque 1: Contexto de ejecución
     event_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     event_time: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    event_type: str = "COMPLETE"         # START | COMPLETE | FAIL | REPROCESS
+    event_type: str = "COMPLETE"  # START | COMPLETE | FAIL | REPROCESS
     job_name: str = ""
     job_namespace: str = ""
     run_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    batch_id: int = 0                    # RF-O02: clave de correlación universal
-    batch_start_offsets: dict = field(default_factory=dict)   # RF-L03
-    batch_end_offsets: dict = field(default_factory=dict)     # RF-L03
+    batch_id: int = 0  # RF-O02: clave de correlación universal
+    batch_start_offsets: dict = field(default_factory=dict)  # RF-L03
+    batch_end_offsets: dict = field(default_factory=dict)  # RF-L03
 
     # Bloque 2: Datasets
-    input_datasets: list = field(default_factory=list)    # RF-L07
-    output_datasets: list = field(default_factory=list)   # RF-L07 (vacío si FAILED)
-    column_lineage: list = field(default_factory=list)    # RF-L08
+    input_datasets: list = field(default_factory=list)  # RF-L07
+    output_datasets: list = field(default_factory=list)  # RF-L07 (vacío si FAILED)
+    column_lineage: list = field(default_factory=list)  # RF-L08
     transformations: list = field(default_factory=list)
 
     # Bloque 3: Métricas de ejecución
-    status: str = "RUNNING"              # RUNNING | COMPLETED | FAILED
+    status: str = "RUNNING"  # RUNNING | COMPLETED | FAILED
     error_message: Optional[str] = None  # RF-L09: stack trace si FAILED
     duration_ms: int = 0
     rows_dropped: RowsDropped = field(default_factory=RowsDropped)  # RF-L04
     processing_lag_ms: int = 0
     trigger_execution_ms: int = 0
-    watermark_value: Optional[str] = None   # RF-L05
+    watermark_value: Optional[str] = None  # RF-L05
 
     def to_dict(self) -> dict:
         return {
@@ -101,9 +105,15 @@ class LineageEvent:
             "batch_id": self.batch_id,
             "batch_start_offsets": self.batch_start_offsets,
             "batch_end_offsets": self.batch_end_offsets,
-            "input_datasets": [d.to_dict() if hasattr(d, "to_dict") else d for d in self.input_datasets],
-            "output_datasets": [d.to_dict() if hasattr(d, "to_dict") else d for d in self.output_datasets],
-            "column_lineage": [c.to_dict() if hasattr(c, "to_dict") else c for c in self.column_lineage],
+            "input_datasets": [
+                d.to_dict() if hasattr(d, "to_dict") else d for d in self.input_datasets
+            ],
+            "output_datasets": [
+                d.to_dict() if hasattr(d, "to_dict") else d for d in self.output_datasets
+            ],
+            "column_lineage": [
+                c.to_dict() if hasattr(c, "to_dict") else c for c in self.column_lineage
+            ],
             "transformations": self.transformations,
             "status": self.status,
             "error_message": self.error_message,
@@ -139,6 +149,12 @@ class LineageEvent:
                     },
                 },
             },
-            "inputs": [{"namespace": d.get("namespace",""), "name": d.get("name","")} for d in self.input_datasets],
-            "outputs": [{"namespace": d.get("namespace",""), "name": d.get("name","")} for d in self.output_datasets],
+            "inputs": [
+                {"namespace": d.get("namespace", ""), "name": d.get("name", "")}
+                for d in self.input_datasets
+            ],
+            "outputs": [
+                {"namespace": d.get("namespace", ""), "name": d.get("name", "")}
+                for d in self.output_datasets
+            ],
         }

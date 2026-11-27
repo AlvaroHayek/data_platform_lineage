@@ -9,8 +9,9 @@ from src.lineage.emitter import LineageEmitter, _MockProgress
 
 
 def make_emitter():
-    with patch("src.lineage.emitter.S3LineageWriter"), \
-         patch("src.lineage.emitter.CloudWatchPublisher"):
+    with patch("src.lineage.emitter.S3LineageWriter"), patch(
+        "src.lineage.emitter.CloudWatchPublisher"
+    ):
         return LineageEmitter(
             job_name="silver_test",
             s3_bucket="lineage-store-test",
@@ -30,11 +31,13 @@ def make_progress(
 ):
     progress = MagicMock()
     progress.batchId = batch_id
-    progress.stateOperators = [MagicMock(
-        numRowsDroppedByWatermark=watermark_drops,
-        numRowsTotal=dedup_drops + 100,
-        numRowsUpdated=100,
-    )]
+    progress.stateOperators = [
+        MagicMock(
+            numRowsDroppedByWatermark=watermark_drops,
+            numRowsTotal=dedup_drops + 100,
+            numRowsUpdated=100,
+        )
+    ]
     progress.observedMetrics = {
         "null_key_drops": null_drops,
         "schema_error_drops": schema_drops,
@@ -45,12 +48,14 @@ def make_progress(
         "max": "2024-01-15T14:00:00Z",
     }
     progress.durationMs = {"triggerExecution": 4500}
-    progress.sources = [MagicMock(
-        description="kafka:orders-events",
-        numInputRows=1200,
-        startOffset={"orders-events": {"0": 100}},
-        endOffset={"orders-events": {"0": 1300}},
-    )]
+    progress.sources = [
+        MagicMock(
+            description="kafka:orders-events",
+            numInputRows=1200,
+            startOffset={"orders-events": {"0": 100}},
+            endOffset={"orders-events": {"0": 1300}},
+        )
+    ]
     progress.sink = MagicMock(description="s3://datalake/silver/orders/")
     progress.numOutputRows = num_output_rows
     progress.timestamp = "2024-01-15T14:05:00Z"
@@ -58,7 +63,6 @@ def make_progress(
 
 
 class TestBuildLineageEvent:
-
     def test_completed_batch_has_correct_status(self):
         """SRS-F-L07: batch completado tiene status=COMPLETED."""
         emitter = make_emitter()
@@ -73,8 +77,7 @@ class TestBuildLineageEvent:
         emitter = make_emitter()
         progress = make_progress()
         event = emitter._build_lineage_event(
-            progress, "FAILED",
-            error_message="SchemaIncompatibleException: unit_price"
+            progress, "FAILED", error_message="SchemaIncompatibleException: unit_price"
         )
         assert event.status == "FAILED"
         assert event.output_datasets == []
@@ -112,7 +115,6 @@ class TestBuildLineageEvent:
 
 
 class TestRowsDropped:
-
     def test_watermark_drops_exact(self):
         """SRS-F-L04: drops por watermark exactos ±0."""
         emitter = make_emitter()
@@ -150,7 +152,6 @@ class TestRowsDropped:
 
 
 class TestEmitWithRetry:
-
     def test_successful_emit_on_first_attempt(self):
         """SRS-F-L12: émisión exitosa en el primer intento."""
         emitter = make_emitter()
@@ -177,8 +178,7 @@ class TestEmitWithRetry:
         emitter._cw_publisher.publish = MagicMock()
         event = LineageEvent(job_name="test", batch_id=1, status="COMPLETED")
 
-        with patch("src.lineage.emitter.validate_lineage_event"), \
-             patch("time.sleep"):
+        with patch("src.lineage.emitter.validate_lineage_event"), patch("time.sleep"):
             emitter._emit_with_retry(event)
 
         assert call_count["n"] == 2  # 1 fallo + 1 éxito
@@ -186,25 +186,19 @@ class TestEmitWithRetry:
     def test_pipeline_continues_on_permanent_failure(self):
         """SRS-NF-E08: fallo definitivo no lanza excepción — el pipeline continúa."""
         emitter = make_emitter()
-        emitter._s3_writer.write = MagicMock(
-            side_effect=Exception("Permanent S3 failure")
-        )
+        emitter._s3_writer.write = MagicMock(side_effect=Exception("Permanent S3 failure"))
         event = LineageEvent(job_name="test", batch_id=1, status="COMPLETED")
 
-        with patch("src.lineage.emitter.validate_lineage_event"), \
-             patch("time.sleep"):
+        with patch("src.lineage.emitter.validate_lineage_event"), patch("time.sleep"):
             # No debe lanzar ninguna excepción
             emitter._emit_with_retry(event)  # Solo loguea el error
 
 
 class TestOnQueryProgress:
-
     def test_on_query_progress_does_not_raise(self):
         """SRS-NF-E08: onQueryProgress captura excepciones antes de propagarlas a Spark."""
         emitter = make_emitter()
-        emitter._build_lineage_event = MagicMock(
-            side_effect=Exception("Unexpected error")
-        )
+        emitter._build_lineage_event = MagicMock(side_effect=Exception("Unexpected error"))
         mock_event = MagicMock()
         mock_event.progress = make_progress()
         # No debe lanzar excepción

@@ -31,11 +31,10 @@ def validate_lineage_event(event: Union[LineageEvent, dict]) -> None:
     try:
         validate(instance=data, schema=schema)
     except ValidationError as e:
-        raise SchemaValidationError(
-            f"LineageEvent inválido: campo '{e.path}' — {e.message}"
-        ) from e
+        raise SchemaValidationError(f"LineageEvent inválido: campo '{e.path}' — {e.message}") from e
 
 
 class SchemaValidationError(Exception):
     """Lanzada cuando un LineageEvent no cumple el JSON Schema."""
+
     pass

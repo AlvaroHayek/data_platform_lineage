@@ -8,10 +8,10 @@ from src.lineage.models import LineageEvent, RowsDropped, DatasetInfo, ColumnLin
 
 
 class TestLineageEvent:
-
     def test_event_id_is_uuid_v4(self):
         """RF-L16: event_id es un UUID v4 válido."""
         import uuid
+
         event = LineageEvent()
         uuid.UUID(event.event_id, version=4)  # Lanza ValueError si no es UUID v4
 
@@ -26,11 +26,26 @@ class TestLineageEvent:
         event = LineageEvent()
         d = event.to_dict()
         expected_fields = [
-            "event_id", "event_time", "event_type", "job_name", "job_namespace",
-            "run_id", "batch_id", "batch_start_offsets", "batch_end_offsets",
-            "input_datasets", "output_datasets", "column_lineage", "transformations",
-            "status", "error_message", "duration_ms", "rows_dropped",
-            "processing_lag_ms", "trigger_execution_ms", "watermark_value",
+            "event_id",
+            "event_time",
+            "event_type",
+            "job_name",
+            "job_namespace",
+            "run_id",
+            "batch_id",
+            "batch_start_offsets",
+            "batch_end_offsets",
+            "input_datasets",
+            "output_datasets",
+            "column_lineage",
+            "transformations",
+            "status",
+            "error_message",
+            "duration_ms",
+            "rows_dropped",
+            "processing_lag_ms",
+            "trigger_execution_ms",
+            "watermark_value",
         ]
         for field in expected_fields:
             assert field in d, f"Campo '{field}' ausente en to_dict()"
@@ -65,7 +80,6 @@ class TestLineageEvent:
 
 
 class TestRowsDropped:
-
     def test_total_is_sum_of_all_causes(self):
         """RF-L04: total es la suma de todas las causas."""
         rd = RowsDropped(watermark=100, null_key=5, schema_error=2, dedup=10)
@@ -87,7 +101,6 @@ class TestRowsDropped:
 
 
 class TestDatasetInfo:
-
     def test_to_dict_excludes_none_fields(self):
         """to_dict() excluye los campos con valor None."""
         ds = DatasetInfo(name="test", namespace="s3", path="s3://bucket/key")
@@ -99,8 +112,11 @@ class TestDatasetInfo:
     def test_to_dict_includes_optional_fields_when_set(self):
         """to_dict() incluye los campos opcionales cuando tienen valor."""
         ds = DatasetInfo(
-            name="test", namespace="s3", path="s3://bucket/key",
-            delta_version=142, min_event_time="2024-01-15T14:00:00Z"
+            name="test",
+            namespace="s3",
+            path="s3://bucket/key",
+            delta_version=142,
+            min_event_time="2024-01-15T14:00:00Z",
         )
         d = ds.to_dict()
         assert d["delta_version"] == 142

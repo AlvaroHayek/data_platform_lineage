@@ -37,6 +37,7 @@ logger = logging.getLogger(__name__)
 # Importación condicional: permite tests unitarios sin PySpark instalado
 try:
     from pyspark.sql.streaming import StreamingQueryListener
+
     _PYSPARK_AVAILABLE = True
 except ImportError:
     StreamingQueryListener = object
@@ -44,11 +45,11 @@ except ImportError:
     logger.warning("PySpark no disponible — LineageEmitter en modo mock")
 
 # ── Constantes del circuit breaker (SRS-NF-E09) ──────────────────────────────
-_CB_FAILURE_THRESHOLD = 3    # Fallos consecutivos para abrir el circuit breaker
-_CB_OPEN_DURATION_S = 60     # Segundos que permanece abierto antes de reintentarse
-                              # Coincide con el trigger de Bronze: como máximo
-                              # un micro-batch no genera LineageEvent durante
-                              # el período de circuit breaker abierto
+_CB_FAILURE_THRESHOLD = 3  # Fallos consecutivos para abrir el circuit breaker
+_CB_OPEN_DURATION_S = 60  # Segundos que permanece abierto antes de reintentarse
+# Coincide con el trigger de Bronze: como máximo
+# un micro-batch no genera LineageEvent durante
+# el período de circuit breaker abierto
 
 
 class LineageEmitter(StreamingQueryListener):
@@ -78,7 +79,7 @@ class LineageEmitter(StreamingQueryListener):
         s3_prefix: str = "",
         max_retries: int = 3,
         thread_pool_size: int = 2,
-        aws_access_key_id=None, 
+        aws_access_key_id=None,
         aws_secret_access_key=None,
     ):
         self.job_name = job_name
@@ -92,22 +93,23 @@ class LineageEmitter(StreamingQueryListener):
             aws_access_key_id=aws_access_key_id,
             aws_secret_access_key=aws_secret_access_key,
         )
-        
+
         # Componentes de escritura (intercambiables — Principio 9: portabilidad)
         # S3LineageWriter y CloudWatchPublisher son adaptadores: sustituibles
         # por implementaciones para Azure Blob Storage o Datadog sin tocar
         # el resto del LineageEmitter
-        #self._s3_writer = S3LineageWriter(
-        #                               bucket=s3_bucket, 
+        # self._s3_writer = S3LineageWriter(
+        #                               bucket=s3_bucket,
         #                              prefix=s3_prefix,
         #                                aws_access_key_id=aws_access_key_id,
         #                                aws_secret_access_key=aws_secret_access_key,
         #                                )
         # Antiguo writer de s3
         from .delta_writer import DeltaLineageWriter
+
         self._s3_writer = DeltaLineageWriter(table="workspace.lineage.events")
         # Writer de S3 para escribir LineageEvents en una tabla Delta de Unity Catalog.
-        
+
         self._cw_publisher = CloudWatchPublisher(
             namespace=cloudwatch_namespace,
             job_name=job_name,
@@ -164,7 +166,7 @@ class LineageEmitter(StreamingQueryListener):
         """
         try:
             run_ctx = {
-                "run_id":   str(uuid.uuid4()),   # Identifica toda la ejecución continua
+                "run_id": str(uuid.uuid4()),  # Identifica toda la ejecución continua
                 "job_name": self.job_name,
                 "start_ts": datetime.now(timezone.utc).isoformat(),
                 "query_id": str(event.id),
@@ -268,8 +270,7 @@ class LineageEmitter(StreamingQueryListener):
                     self._executor.submit(self._emit_with_retry, lineage_event)
 
                 logger.error(
-                    f"[SRS-F-L07] Job terminado con error: "
-                    f"{str(event.exception)[:200]}"
+                    f"[SRS-F-L07] Job terminado con error: " f"{str(event.exception)[:200]}"
                 )
             else:
                 logger.info(
@@ -357,9 +358,7 @@ class LineageEmitter(StreamingQueryListener):
         desde Spark 2.4. Estable en Spark 3.x (Databricks Runtime 13.3 LTS).
         """
         state_ops = getattr(progress, "stateOperators", None) or []
-        watermark_drops = sum(
-            getattr(op, "numRowsDroppedByWatermark", 0) for op in state_ops
-        )
+        watermark_drops = sum(getattr(op, "numRowsDroppedByWatermark", 0) for op in state_ops)
         return RowsDropped(
             watermark=watermark_drops,
             null_key=self._count_null_drops(progress),
@@ -399,7 +398,7 @@ class LineageEmitter(StreamingQueryListener):
         state_ops = getattr(progress, "stateOperators", None) or []
         if not state_ops:
             return 0
-        total_input  = sum(getattr(op, "numRowsTotal",   0) for op in state_ops)
+        total_input = sum(getattr(op, "numRowsTotal", 0) for op in state_ops)
         total_output = sum(getattr(op, "numRowsUpdated", 0) for op in state_ops)
         return max(0, total_input - total_output)
 
@@ -462,8 +461,7 @@ class LineageEmitter(StreamingQueryListener):
                 self._cb_open = False
                 self._cb_consecutive_failures = 0
                 logger.info(
-                    f"[SRS-NF-E09] Circuit breaker CERRADO — "
-                    f"reanudando publicación de linaje"
+                    f"[SRS-NF-E09] Circuit breaker CERRADO — " f"reanudando publicación de linaje"
                 )
 
         # ── Nivel 1: validación JSON Schema antes de escribir ─────────────────
@@ -497,14 +495,14 @@ class LineageEmitter(StreamingQueryListener):
                 break
 
             except Exception as e:
-                wait_s = 2 ** attempt  # Backoff: 1s, 2s, 4s
+                wait_s = 2**attempt  # Backoff: 1s, 2s, 4s
                 is_last = attempt == self.max_retries - 1
                 logger.log(
                     logging.ERROR if is_last else logging.WARNING,
                     f"[SRS-F-L14] Error escribiendo en S3 "
                     f"(intento {attempt + 1}/{self.max_retries}, "
                     f"batch_id={event.batch_id}): {e}"
-                    + (f". Reintentando en {wait_s}s." if not is_last else "")
+                    + (f". Reintentando en {wait_s}s." if not is_last else ""),
                 )
                 if not is_last:
                     time.sleep(wait_s)
@@ -538,26 +536,23 @@ class LineageEmitter(StreamingQueryListener):
             # CloudWatch falla silenciosamente: el linaje en S3 tiene prioridad.
             # SRS-NF-E08: el pipeline de datos continúa en cualquier caso.
             logger.warning(
-                f"Error publicando métricas en CloudWatch "
-                f"(batch_id={event.batch_id}): {e}"
+                f"Error publicando métricas en CloudWatch " f"(batch_id={event.batch_id}): {e}"
             )
 
 
 # ── Funciones de extracción desde StreamingQueryProgress ─────────────────────
+
 
 def _parse_start_offsets(progress) -> dict:
     """SRS-F-L03: extrae los offsets de inicio por topic y partición."""
     sources = getattr(progress, "sources", None) or []
     result = {}
     for source in sources:
-        desc  = getattr(source, "description", "") or ""
+        desc = getattr(source, "description", "") or ""
         start = getattr(source, "startOffset", None)
         if start and desc:
             try:
-                result[desc] = (
-                    start if isinstance(start, dict)
-                    else json.loads(str(start))
-            )
+                result[desc] = start if isinstance(start, dict) else json.loads(str(start))
             except (json.JSONDecodeError, ValueError):
                 result[desc] = str(start)
     return result
@@ -569,34 +564,33 @@ def _parse_end_offsets(progress) -> dict:
     result = {}
     for source in sources:
         desc = getattr(source, "description", "") or ""
-        end  = getattr(source, "endOffset", None)
+        end = getattr(source, "endOffset", None)
         if end and desc:
             try:
-                result[desc] = (
-                    end if isinstance(end, dict)
-                    else json.loads(str(end))
-                )
+                result[desc] = end if isinstance(end, dict) else json.loads(str(end))
             except (json.JSONDecodeError, ValueError):
-                result[desc] = str(end)  
+                result[desc] = str(end)
     return result
 
 
 def _build_input_datasets(progress) -> list:
     """SRS-F-L07: construye la lista de datasets de entrada."""
-    sources    = getattr(progress, "sources", None) or []
+    sources = getattr(progress, "sources", None) or []
     event_time = getattr(progress, "eventTime", {}) or {}
-    datasets   = []
+    datasets = []
     for source in sources:
-        datasets.append(DatasetInfo(
-            name=getattr(source, "description", "unknown"),
-            namespace="kafka",
-            path=getattr(source, "description", ""),
-            format="kafka",
-            num_rows_read=getattr(source, "numInputRows", 0),
-            # SRS-F-L10: correlación temporal entre capas via event_time
-            min_event_time=event_time.get("min"),
-            max_event_time=event_time.get("max"),
-        ))
+        datasets.append(
+            DatasetInfo(
+                name=getattr(source, "description", "unknown"),
+                namespace="kafka",
+                path=getattr(source, "description", ""),
+                format="kafka",
+                num_rows_read=getattr(source, "numInputRows", 0),
+                # SRS-F-L10: correlación temporal entre capas via event_time
+                min_event_time=event_time.get("min"),
+                max_event_time=event_time.get("max"),
+            )
+        )
     return datasets
 
 
@@ -605,13 +599,15 @@ def _build_output_datasets(progress) -> list:
     sink = getattr(progress, "sink", None)
     if not sink:
         return []
-    return [DatasetInfo(
-        name=getattr(sink, "description", "unknown"),
-        namespace="s3",
-        path=getattr(sink, "description", ""),
-        format="delta",
-        num_rows_written=getattr(progress, "numOutputRows", 0),
-    )]
+    return [
+        DatasetInfo(
+            name=getattr(sink, "description", "unknown"),
+            namespace="s3",
+            path=getattr(sink, "description", ""),
+            format="delta",
+            num_rows_written=getattr(progress, "numOutputRows", 0),
+        )
+    ]
 
 
 def _extract_column_lineage(progress) -> list:
@@ -667,6 +663,7 @@ def _get_trigger_execution_ms(progress) -> int:
 
 # ── Mock para tests y casos borde ────────────────────────────────────────────
 
+
 class _MockProgress:
     """
     Objeto mock para dos casos de uso:
@@ -676,13 +673,14 @@ class _MockProgress:
        con métricas de procesamiento a 0, que es el comportamiento correcto
        (no se procesó ningún registro porque el job falló al arrancar).
     """
-    batchId        = -1
-    sources        = []
+
+    batchId = -1
+    sources = []
     stateOperators = []
-    eventTime      = {}
-    durationMs     = {}
-    sink           = None
-    numOutputRows  = 0
+    eventTime = {}
+    durationMs = {}
+    sink = None
+    numOutputRows = 0
     observedMetrics = {}
-    timestamp      = datetime.now(timezone.utc).isoformat()
-    id             = "mock-query-id"
+    timestamp = datetime.now(timezone.utc).isoformat()
+    id = "mock-query-id"

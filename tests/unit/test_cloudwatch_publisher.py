@@ -35,7 +35,6 @@ def make_event(status="COMPLETED", batch_id=1):
 
 
 class TestDimensionModel:
-
     def test_batch_id_present_in_status_metric(self):
         """RF-O02: batch_id presente en métricas de estado."""
         pub = make_publisher()
@@ -66,7 +65,8 @@ class TestDimensionModel:
             all_metrics.extend(c.kwargs.get("MetricData", []))
 
         throughput_metrics = [
-            m for m in all_metrics
+            m
+            for m in all_metrics
             if m["MetricName"] in ("processing_lag_ms", "trigger_execution_ms", "watermark_lag_ms")
         ]
         for m in throughput_metrics:
@@ -103,7 +103,6 @@ class TestDimensionModel:
 
 
 class TestCircuitBreaker:
-
     def setup_method(self):
         """Reset circuit breaker state antes de cada test."""
         cw_module._cb_open = False

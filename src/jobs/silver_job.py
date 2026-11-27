@@ -10,8 +10,8 @@ SRS-F-P12: Delta Lake con schema enforcement y time travel (7 versiones)
 import argparse
 import logging
 from pyspark.sql import SparkSession, DataFrame
-from pyspark.sql.functions import col, to_utc_timestamp, current_timestamp, to_timestamp
-from pyspark.sql.types import DoubleType, LongType, StringType, TimestampType
+from pyspark.sql.functions import col, to_utc_timestamp, to_timestamp
+from pyspark.sql.types import DoubleType, LongType, TimestampType
 from lineage.emitter import LineageEmitter
 
 logger = logging.getLogger(__name__)

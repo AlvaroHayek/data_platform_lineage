@@ -82,7 +82,7 @@ def run(args: argparse.Namespace) -> None:
     )
 
     logger.info(f"Bronze job iniciado: topic={args.topic}, output={args.output}")
-    spark.streams.awaitAnyTermination()
+    query.awaitTermination()
 
 
 # Se deben añadir todos los argumentos al lado de la ejecución

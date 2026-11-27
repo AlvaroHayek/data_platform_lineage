@@ -3,7 +3,6 @@ Tests unitarios del CloudWatchPublisher.
 RF-O01, RF-O02: métricas y modelo de dimensiones.
 RNF-E09: circuit breaker.
 """
-import pytest
 from unittest.mock import MagicMock, patch
 from src.lineage.cloudwatch import CloudWatchPublisher
 from src.lineage.models import LineageEvent, RowsDropped

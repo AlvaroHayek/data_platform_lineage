@@ -1,7 +1,8 @@
 """
 Bronze Job Test — Lee desde S3 con AutoLoader, sin generación de datos.
 """
-import argparse, logging
+import argparse
+import logging
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, current_timestamp
 from lineage.emitter import LineageEmitter
@@ -21,7 +22,7 @@ def run(args: argparse.Namespace) -> None:
         dbutils = DBUtils(spark)
         access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
         secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
-    except Exception:
+    except Exception as e:
         logger.warning(f"No se pudieron leer secrets AWS: {e}")
         access_key = None
         secret_key = None

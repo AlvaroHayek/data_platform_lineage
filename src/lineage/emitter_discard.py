@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Optional
 
-from .models import LineageEvent, DatasetInfo, RowsDropped, ColumnLineageEntry
+from .models import LineageEvent, DatasetInfo, RowsDropped
 from .s3_writer import S3LineageWriter
 from .cloudwatch import CloudWatchPublisher
 from .schema_validator import validate_lineage_event
@@ -29,7 +29,6 @@ logger = logging.getLogger(__name__)
 # Importación condicional: permite tests unitarios sin PySpark instalado
 try:
     from pyspark.sql.streaming import StreamingQueryListener
-    from pyspark.sql.streaming import QueryProgressEvent, QueryTerminatedEvent
 
     _PYSPARK_AVAILABLE = True
 except ImportError:

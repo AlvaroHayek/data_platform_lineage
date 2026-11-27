@@ -59,7 +59,6 @@ def test_failed_batch_lineage_event_has_empty_output(dev_config):
 
 def _wait_for_lineage_events(s3, bucket, job_name, expected_count, timeout_seconds):
     """Espera hasta que aparezcan N LineageEvents en S3 o se agote el timeout."""
-    from datetime import datetime, timezone
 
     deadline = time.time() + timeout_seconds
     while time.time() < deadline:

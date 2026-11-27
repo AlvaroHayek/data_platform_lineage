@@ -7,7 +7,6 @@ import json
 import logging
 from datetime import datetime, timezone
 import boto3
-from botocore.exceptions import ClientError
 from .models import LineageEvent
 
 logger = logging.getLogger(__name__)

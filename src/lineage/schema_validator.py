@@ -3,7 +3,6 @@ RNF-M08: validación del LineageEvent contra el JSON Schema definido en
 docs/schemas/lineage_event_schema.json antes de escribir en S3.
 """
 import json
-import os
 from importlib.resources import files
 from typing import Union
 from jsonschema import validate, ValidationError
@@ -37,4 +36,3 @@ def validate_lineage_event(event: Union[LineageEvent, dict]) -> None:
 class SchemaValidationError(Exception):
     """Lanzada cuando un LineageEvent no cumple el JSON Schema."""
 
-    pass

@@ -6,8 +6,6 @@ Ejecutado en las etapas deploy-pre y deploy-prod del CI/CD.
 import argparse
 import sys
 import boto3
-import json
-import time
 from datetime import datetime, timezone
 
 SLA_BRONZE_P95_MS = 90_000  # SRS-NF-R01 Capa Bronze: 90 segundos

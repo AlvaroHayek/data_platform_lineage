@@ -2,10 +2,9 @@
 Tests unitarios del LineageEmitter.
 SRS-NF-O06: cobertura mínima del 80%.
 """
-import pytest
-from unittest.mock import MagicMock, patch, call
-from src.lineage.models import LineageEvent, RowsDropped, DatasetInfo
-from src.lineage.emitter import LineageEmitter, _MockProgress
+from unittest.mock import MagicMock, patch
+from src.lineage.models import LineageEvent, RowsDropped
+from src.lineage.emitter import LineageEmitter
 
 
 def make_emitter():

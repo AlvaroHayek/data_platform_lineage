@@ -27,8 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Optional
 
-from .models import LineageEvent, DatasetInfo, RowsDropped, ColumnLineageEntry
-from .s3_writer import S3LineageWriter
+from .models import LineageEvent, DatasetInfo, RowsDropped
 from .cloudwatch import CloudWatchPublisher
 from .schema_validator import validate_lineage_event
 
@@ -461,7 +460,7 @@ class LineageEmitter(StreamingQueryListener):
                 self._cb_open = False
                 self._cb_consecutive_failures = 0
                 logger.info(
-                    f"[SRS-NF-E09] Circuit breaker CERRADO — " f"reanudando publicación de linaje"
+                    "[SRS-NF-E09] Circuit breaker CERRADO — reanudando publicación de linaje"
                 )
 
         # ── Nivel 1: validación JSON Schema antes de escribir ─────────────────
@@ -489,7 +488,6 @@ class LineageEmitter(StreamingQueryListener):
                     f"job={event.job_name} batch_id={event.batch_id} "
                     f"status={event.status} path={s3_path}"
                 )
-                s3_success = True
                 # Escritura exitosa: resetear contador de fallos consecutivos
                 self._cb_consecutive_failures = 0
                 break

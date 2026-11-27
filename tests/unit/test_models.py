@@ -3,8 +3,7 @@ Tests unitarios del modelo de datos del LineageEvent.
 RF-L06: modelo completo. RF-L16: UUID único. RF-L04: RowsDropped.
 """
 import json
-import pytest
-from src.lineage.models import LineageEvent, RowsDropped, DatasetInfo, ColumnLineageEntry
+from src.lineage.models import LineageEvent, RowsDropped, DatasetInfo
 
 
 class TestLineageEvent:

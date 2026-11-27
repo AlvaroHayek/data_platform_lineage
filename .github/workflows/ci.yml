@@ -114,6 +114,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Instalar Databricks CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+
       - name: Desplegar en Pre
         run: databricks bundle deploy --target pre
         env:
@@ -137,6 +141,10 @@ jobs:
     environment: production  # Requiere aprobacion manual en GitHub Environments
     steps:
       - uses: actions/checkout@v4
+
+      - name: Instalar Databricks CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Prod
         run: databricks bundle deploy --target prod

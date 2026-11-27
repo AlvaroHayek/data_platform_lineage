@@ -10,7 +10,7 @@ SRS-F-P12: Delta Lake con schema enforcement y time travel (7 versiones)
 import argparse
 import logging
 from pyspark.sql import SparkSession, DataFrame
-from pyspark.sql.functions import col, to_utc_timestamp, current_timestamp
+from pyspark.sql.functions import col, to_utc_timestamp, current_timestamp, to_timestamp
 from pyspark.sql.types import DoubleType, LongType, StringType, TimestampType
 from lineage.emitter import LineageEmitter
 
@@ -53,7 +53,8 @@ def apply_silver_transformations(df: DataFrame, args: argparse.Namespace) -> Dat
     # Los registros con schema incompatible se reportan en rows_dropped.schema_error
     # Delta Lake con mergeSchema=false rechaza la escritura si el schema cambia
     # La detección ocurre en la escritura, no aquí (por eso schema_error puede ser > 0)
-
+    df = df.withColumn("event_time", to_timestamp(col("event_time")))
+    
     # Transformación 2: Aplicación del watermark (SRS-F-P06)
     # IMPORTANTE: el watermark debe aplicarse ANTES de cualquier operación stateful
     df = apply_watermark(df, args.watermark_delay)
@@ -109,14 +110,14 @@ def run(args: argparse.Namespace) -> None:
         df_silver.writeStream
         .format("delta")
         .outputMode("append")
-        .trigger(processingTime=args.trigger_interval)
+        .trigger(availableNow=True) # Hacer que el trigger de run termine solo
         .option("checkpointLocation", args.checkpoint)
         .option("mergeSchema", "false")  # SRS-F-P12: schema enforcement activo
         .start(args.output)
     )
 
     logger.info(f"Silver job iniciado: input={args.input}, output={args.output}")
-    spark.streams.awaitAnyTermination()
+    query.awaitTermination()
 
 
 def main():

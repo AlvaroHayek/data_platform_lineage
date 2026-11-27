@@ -8,7 +8,7 @@ from src.lineage.emitter import LineageEmitter
 
 
 def make_emitter():
-    with patch("src.lineage.emitter.S3LineageWriter"), patch(
+    with patch("src.lineage.emitter.DeltaLineageWriter"), patch(
         "src.lineage.emitter.CloudWatchPublisher"
     ):
         return LineageEmitter(

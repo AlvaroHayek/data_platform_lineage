@@ -72,10 +72,10 @@ def run(args: argparse.Namespace) -> None:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input-path", default="s3://datalake-dev-428708742053/input/orders/")
-    parser.add_argument("--output", default="s3://datalake-dev-428708742053/bronze/orders/")
-    parser.add_argument("--checkpoint", default="s3://checkpoints-dev-428708742053/bronze/orders/")
-    parser.add_argument("--lineage-bucket", default="lineage-store-dev-428708742053")
+    parser.add_argument("--input-path", default="s3://datalake-dev-<AWS_ACCOUNT_ID>/input/orders/")
+    parser.add_argument("--output", default="s3://datalake-dev-<AWS_ACCOUNT_ID>/bronze/orders/")
+    parser.add_argument("--checkpoint", default="s3://checkpoints-dev-<AWS_ACCOUNT_ID>/bronze/orders/")
+    parser.add_argument("--lineage-bucket", default="lineage-store-dev-<AWS_ACCOUNT_ID>")
     parser.add_argument("--cloudwatch-namespace", default="DataPlatform/Streaming/Dev")
     parser.add_argument("--environment", default="dev")
     run(parser.parse_args())

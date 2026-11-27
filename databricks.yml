@@ -43,10 +43,10 @@ resources:
             package_name: data_platform_lineage
             entry_point: bronze_job_test
             parameters:
-              - "--input-path=s3://datalake-dev-428708742053/input/orders/"
-              - "--output=s3://datalake-dev-428708742053/bronze/orders/"
-              - "--checkpoint=s3://checkpoints-dev-428708742053/bronze/orders/"
-              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--input-path=s3://datalake-dev-<AWS_ACCOUNT_ID>/input/orders/"
+              - "--output=s3://datalake-dev-<AWS_ACCOUNT_ID>/bronze/orders/"
+              - "--checkpoint=s3://checkpoints-dev-<AWS_ACCOUNT_ID>/bronze/orders/"
+              - "--lineage-bucket=lineage-store-dev-<AWS_ACCOUNT_ID>"
               - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
               - "--environment=dev"
           environment_key: default
@@ -67,12 +67,12 @@ resources:
             entry_point: bronze_job
             parameters:
               - "--topic=orders-events-dev"
-              - "--output=s3://datalake-dev-428708742053/bronze/orders/"
-              - "--checkpoint=s3://checkpoints-dev-428708742053/bronze/orders/"
+              - "--output=s3://datalake-dev-<AWS_ACCOUNT_ID>/bronze/orders/"
+              - "--checkpoint=s3://checkpoints-dev-<AWS_ACCOUNT_ID>/bronze/orders/"
               - "--kafka-brokers=localhost:9092"
               - "--schema-registry=http://localhost:8081"
               - "--trigger-interval=${var.trigger_bronze}"
-              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--lineage-bucket=lineage-store-dev-<AWS_ACCOUNT_ID>"
               - "--environment=${var.environment}"
           environment_key: default
 
@@ -90,10 +90,10 @@ resources:
             package_name: data_platform_lineage
             entry_point: silver_job
             parameters:
-              - "--input=s3://datalake-dev-428708742053/bronze/orders/"
-              - "--output=s3://datalake-dev-428708742053/silver/orders/"
-              - "--checkpoint=s3://checkpoints-dev-428708742053/silver/orders/"
-              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--input=s3://datalake-dev-<AWS_ACCOUNT_ID>/bronze/orders/"
+              - "--output=s3://datalake-dev-<AWS_ACCOUNT_ID>/silver/orders/"
+              - "--checkpoint=s3://checkpoints-dev-<AWS_ACCOUNT_ID>/silver/orders/"
+              - "--lineage-bucket=lineage-store-dev-<AWS_ACCOUNT_ID>"
               - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
               - "--environment=dev"
               - "--trigger-interval=availableNow"
@@ -113,10 +113,10 @@ resources:
             package_name: data_platform_lineage
             entry_point: gold_job
             parameters:
-              - "--input=s3://datalake-dev-428708742053/silver/orders/"
-              - "--output=s3://datalake-dev-428708742053/gold/revenue_hourly/"
-              - "--checkpoint=s3://checkpoints-dev-428708742053/gold/revenue_hourly/"
-              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--input=s3://datalake-dev-<AWS_ACCOUNT_ID>/silver/orders/"
+              - "--output=s3://datalake-dev-<AWS_ACCOUNT_ID>/gold/revenue_hourly/"
+              - "--checkpoint=s3://checkpoints-dev-<AWS_ACCOUNT_ID>/gold/revenue_hourly/"
+              - "--lineage-bucket=lineage-store-dev-<AWS_ACCOUNT_ID>"
               - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
               - "--environment=dev"
           environment_key: default

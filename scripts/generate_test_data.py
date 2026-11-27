@@ -1,7 +1,7 @@
 import json, uuid, boto3
 from datetime import datetime, UTC
 
-BUCKET = "datalake-dev-428708742053"
+BUCKET = "datalake-dev-<AWS_ACCOUNT_ID>"
 NUM_RECORDS = 1000
 
 s3 = boto3.client("s3", region_name="eu-west-1")

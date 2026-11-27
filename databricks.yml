@@ -106,20 +106,19 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
+              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl      
       tasks:
-        - task_key: gold
+        - task_key: gold_task
           python_wheel_task:
             package_name: data_platform_lineage
             entry_point: gold_job
             parameters:
-              - "--input=s3://datalake-dev-428708742053/silver/commerce/orders/"
-              - "--output=s3://datalake-dev-428708742053/gold/commerce/revenue_hourly/"
-              - "--checkpoint=s3://checkpoints-dev-428708742053/gold/revenue/"
-              - "--trigger-interval=${var.trigger_gold}"
-              - "--watermark-delay=${var.watermark_delay}"
-              - "--lineage-store=s3://lineage-store-dev-428708742053/"
-              - "--environment=${var.environment}"
+              - "--input=s3://datalake-dev-428708742053/silver/orders/"
+              - "--output=s3://datalake-dev-428708742053/gold/revenue_hourly/"
+              - "--checkpoint=s3://checkpoints-dev-428708742053/gold/revenue_hourly/"
+              - "--lineage-bucket=lineage-store-dev-428708742053"
+              - "--cloudwatch-namespace=DataPlatform/Streaming/Dev"
+              - "--environment=dev"
           environment_key: default
 
 targets:

@@ -18,11 +18,23 @@ logger = logging.getLogger(__name__)
 def run(args: argparse.Namespace) -> None:
     spark = SparkSession.builder.getOrCreate()
 
+    try:
+        from pyspark.dbutils import DBUtils
+        dbutils = DBUtils(spark)
+        access_key = dbutils.secrets.get(scope="aws", key="access_key_id")
+        secret_key = dbutils.secrets.get(scope="aws", key="secret_access_key")
+    except Exception as e:    
+        logger.warning(f"No se pudieron leer secrets AWS: {e}")
+        access_key = None
+        secret_key = None
+        
     spark.streams.addListener(LineageEmitter(
         job_name=f"gold_{args.domain}_{args.entity}",
         s3_bucket=args.lineage_bucket,
         cloudwatch_namespace=args.cloudwatch_namespace,
         environment=args.environment,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
     ))
 
     df_silver = spark.readStream.format("delta").load(args.input)
@@ -33,6 +45,7 @@ def run(args: argparse.Namespace) -> None:
     # event_time > 13:30 (max_event_time - watermark_delay de 30 min)
     df_gold = (
         df_silver
+        .withColumn("event_time_utc", col("event_time_utc").cast("timestamp"))
         .withWatermark("event_time_utc", args.watermark_delay)
         .groupBy(
             # Con window se crea la columna struct con el start y el end
@@ -65,13 +78,13 @@ def run(args: argparse.Namespace) -> None:
         # cuando el watermark verifica que esa ventana se ha cerrado.
         # Esto garantiza que cada ventana aparece exactamente una vez
         # en Gold, sin ningún tipo de actualización ni borrado.
-        .trigger(processingTime=args.trigger_interval)
+        .trigger(availableNow=True)
         .option("checkpointLocation", args.checkpoint)
         .start(args.output)
     )
 
     logger.info(f"Gold job iniciado: input={args.input}, output={args.output}")
-    spark.streams.awaitAnyTermination()
+    query.awaitTermination()
 
 
 def main():

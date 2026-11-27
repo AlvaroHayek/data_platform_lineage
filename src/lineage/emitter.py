@@ -30,6 +30,7 @@ from typing import Optional
 from .models import LineageEvent, DatasetInfo, RowsDropped
 from .cloudwatch import CloudWatchPublisher
 from .schema_validator import validate_lineage_event
+from .delta_writer import DeltaLineageWriter
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +105,6 @@ class LineageEmitter(StreamingQueryListener):
         #                                aws_secret_access_key=aws_secret_access_key,
         #                                )
         # Antiguo writer de s3
-        from .delta_writer import DeltaLineageWriter
 
         self._s3_writer = DeltaLineageWriter(table="workspace.lineage.events")
         # Writer de S3 para escribir LineageEvents en una tabla Delta de Unity Catalog.

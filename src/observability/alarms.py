@@ -42,8 +42,7 @@ def _create_batch_failed_alarm(cw, ns, job, sns_arn, env):
     cw.put_metric_alarm(
         AlarmName=f"{job}-batch-failed-{env}",
         AlarmDescription=(
-            f"[RF-O07] Micro-batch fallido en {job} "
-            f"(batch_status=1). Revisa LINEAGE_EVENTS."
+            f"[RF-O07] Micro-batch fallido en {job} " f"(batch_status=1). Revisa LINEAGE_EVENTS."
         ),
         Namespace=ns,
         MetricName="batch_status",
@@ -66,8 +65,7 @@ def _create_consumer_lag_alarm(cw, ns, job, sns_arn, env, threshold):
     cw.put_metric_alarm(
         AlarmName=f"{job}-consumer-lag-{env}",
         AlarmDescription=(
-            f"[RF-O08] Consumer lag sostenido en {job} "
-            f"(> {threshold} durante 3 batches)."
+            f"[RF-O08] Consumer lag sostenido en {job} " f"(> {threshold} durante 3 batches)."
         ),
         Namespace=ns,
         MetricName="consumer_lag",
@@ -146,8 +144,7 @@ def _create_trigger_saturation_alarm(cw, ns, job, sns_arn, env, trigger_s):
     cw.put_metric_alarm(
         AlarmName=f"{job}-trigger-saturation-{env}",
         AlarmDescription=(
-            f"[RF-O11] Trigger saturado en {job} "
-            f"(> 80% del intervalo). Escalar el cluster."
+            f"[RF-O11] Trigger saturado en {job} " f"(> 80% del intervalo). Escalar el cluster."
         ),
         Namespace=ns,
         MetricName="trigger_execution_ms",

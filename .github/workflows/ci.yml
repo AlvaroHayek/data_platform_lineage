@@ -114,6 +114,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar Poetry
+        run: pip install poetry==${{ env.POETRY_VERSION }}
+
       - name: Instalar Databricks CLI
         run: |
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
@@ -141,6 +148,13 @@ jobs:
     environment: production  # Requiere aprobacion manual en GitHub Environments
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar Poetry
+        run: pip install poetry==${{ env.POETRY_VERSION }}
 
       - name: Instalar Databricks CLI
         run: |

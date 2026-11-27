@@ -35,4 +35,3 @@ def validate_lineage_event(event: Union[LineageEvent, dict]) -> None:
 
 class SchemaValidationError(Exception):
     """Lanzada cuando un LineageEvent no cumple el JSON Schema."""
-

@@ -41,7 +41,10 @@ def _create_batch_failed_alarm(cw, ns, job, sns_arn, env):
     """RF-O07: alerta inmediata ante fallo de micro-batch."""
     cw.put_metric_alarm(
         AlarmName=f"{job}-batch-failed-{env}",
-        AlarmDescription=f"[RF-O07] Micro-batch fallido en {job} (batch_status=1). Revisa LINEAGE_EVENTS.",
+        AlarmDescription=(
+            f"[RF-O07] Micro-batch fallido en {job} "
+            f"(batch_status=1). Revisa LINEAGE_EVENTS."
+        ),
         Namespace=ns,
         MetricName="batch_status",
         Dimensions=[
@@ -62,7 +65,10 @@ def _create_consumer_lag_alarm(cw, ns, job, sns_arn, env, threshold):
     """RF-O08: alerta ante acumulación sostenida de consumer lag (3 batches consecutivos)."""
     cw.put_metric_alarm(
         AlarmName=f"{job}-consumer-lag-{env}",
-        AlarmDescription=f"[RF-O08] Consumer lag sostenido en {job} (> {threshold} durante 3 batches).",
+        AlarmDescription=(
+            f"[RF-O08] Consumer lag sostenido en {job} "
+            f"(> {threshold} durante 3 batches)."
+        ),
         Namespace=ns,
         MetricName="consumer_lag",
         Dimensions=[{"Name": "job_name", "Value": job}, {"Name": "environment", "Value": env}],
@@ -139,7 +145,10 @@ def _create_trigger_saturation_alarm(cw, ns, job, sns_arn, env, trigger_s):
     """RF-O11: alerta ante saturación del trigger (> 80% del intervalo)."""
     cw.put_metric_alarm(
         AlarmName=f"{job}-trigger-saturation-{env}",
-        AlarmDescription=f"[RF-O11] Trigger saturado en {job} (> 80% del intervalo). Escalar el cluster.",
+        AlarmDescription=(
+            f"[RF-O11] Trigger saturado en {job} "
+            f"(> 80% del intervalo). Escalar el cluster."
+        ),
         Namespace=ns,
         MetricName="trigger_execution_ms",
         Dimensions=[{"Name": "job_name", "Value": job}, {"Name": "environment", "Value": env}],
@@ -157,7 +166,10 @@ def _create_watermark_stalled_alarm(cw, ns, job, sns_arn, env, tolerance_ms):
     """RF-O12: alerta ante detención del avance del watermark."""
     cw.put_metric_alarm(
         AlarmName=f"{job}-watermark-stalled-{env}",
-        AlarmDescription=f"[RF-O12] Watermark detenido en {job} (> 2x tolerancia). Sistema fuente puede estar caído.",
+        AlarmDescription=(
+            f"[RF-O12] Watermark detenido en {job} "
+            f"(> 2x tolerancia). Sistema fuente puede estar caído."
+        ),
         Namespace=ns,
         MetricName="watermark_lag_ms",
         Dimensions=[{"Name": "job_name", "Value": job}, {"Name": "environment", "Value": env}],

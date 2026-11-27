@@ -19,9 +19,13 @@ class S3LineageWriter:
     """
 
     def __init__(
-        self, bucket: str, prefix: str = "", aws_access_key_id=None, aws_secret_access_key=None
-    ):
-        # self.s3 = boto3.client("s3") Usa credenciales del entorno pero no hay ninguna en Databricks
+        self,
+        bucket: str,
+        prefix: str = "",
+        aws_access_key_id=None,
+        aws_secret_access_key=None,
+    ):  # self.s3 = boto3.client("s3")
+        # Usa credenciales del entorno pero no hay ninguna en Databricks
         self.s3 = boto3.client(
             "s3",
             region_name="eu-west-1",

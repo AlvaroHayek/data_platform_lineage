@@ -132,3 +132,23 @@ targets:
     variables:
       environment: dev
       cloudwatch_namespace: DataPlatform/Streaming/Dev
+  
+  pre:
+    mode: development
+    workspace:
+      host: https://dbc-5ac4738c-bff6.cloud.databricks.com
+      auth_type: pat
+      workspace_id: 7474650343022079
+    variables:
+      environment: pre
+      cloudwatch_namespace: DataPlatform/Streaming/Pre
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-5ac4738c-bff6.cloud.databricks.com
+      auth_type: pat
+      workspace_id: 7474650343022079
+    variables:
+      environment: prod
+      cloudwatch_namespace: DataPlatform/Streaming/Prod

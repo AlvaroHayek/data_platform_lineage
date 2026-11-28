@@ -105,11 +105,12 @@ jobs:
         run: poetry install --with dev
 
       - name: Tests de integracion (5 micro-batches con linaje real)
-        run: poetry run pytest tests/integration/ --env=dev --timeout=300 -m integration
+        run: poetry run pytest tests/integration/ -m integration --timeout=300
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DEV }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DEV }}
           AWS_DEFAULT_REGION: eu-west-1
+          ENVIRONMENT: dev
 
   # ── ETAPA 3: deploy-pre — en rama release/* ───────────────────────────────
   deploy-pre:

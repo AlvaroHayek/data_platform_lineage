@@ -112,9 +112,8 @@ jobs:
           job = next(j for j in jobs if 'silver' in j['settings']['name'].lower())
           print(job['job_id'])
           ")
-          RUN_ID=$(databricks jobs run-now --job-id $JOB_ID --output json | python3 -c "import json,sys; print(json.load(sys.stdin)['run_id'])")
-          echo "Esperando a que el job Silver termine..."
-          databricks runs wait --run-id $RUN_ID
+          echo "Job Silver ID: $JOB_ID"
+          databricks jobs run-now $JOB_ID --no-wait=false
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}

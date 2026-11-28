@@ -21,19 +21,36 @@ def verify(env: str) -> bool:
     all_ok = True
 
     for metric_name, check in SLA_CHECKS.items():
-        response = cw.get_metric_statistics(
+        stat = check["stat"]
+        is_extended = stat.startswith("p")
+
+        kwargs = dict(
             Namespace="DataPlatform/Streaming",
             MetricName=metric_name,
             Dimensions=[{"Name": "environment", "Value": env}],
             StartTime=start,
             EndTime=now,
             Period=900,
-            Statistics=[check["stat"]],
         )
-        value = next(
-            (dp[check["stat"]] for dp in response.get("Datapoints", [])),
-            None
-        )
+        if is_extended:
+            kwargs["ExtendedStatistics"] = [stat]
+        else:
+            kwargs["Statistics"] = [stat]
+
+        response = cw.get_metric_statistics(**kwargs)
+
+        datapoints = response.get("Datapoints", [])
+        if is_extended:
+            value = next(
+                (dp["ExtendedStatistics"][stat] for dp in datapoints if "ExtendedStatistics" in dp),
+                None
+            )
+        else:
+            value = next(
+                (dp[stat] for dp in datapoints),
+                None
+            )
+
         if value is None:
             print(f"[WARN] Sin datos para {metric_name}")
             continue

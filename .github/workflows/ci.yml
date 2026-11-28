@@ -79,30 +79,61 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar Poetry
+        run: pip install poetry==${{ env.POETRY_VERSION }}
+
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
 
-      - name: Configurar Databricks CLI
+      - name: Instalar Databricks CLI
         run: |
-          pip install databricks-cli
-          databricks configure --token <<EOF
-          ${{ secrets.DATABRICKS_HOST_DEV }}
-          ${{ secrets.DATABRICKS_TOKEN_DEV }}
-          EOF
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+
+      - name: Debug databricks.yml
+        run: |
+          echo "Account ID: ${{ secrets.AWS_ACCOUNT_ID }}"
+          grep -n "AWS_ACCOUNT_ID\|s3://" databricks.yml | head -20
 
       - name: Desplegar en Dev
-        run: databricks bundle deploy --target dev
+        run: |
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${ACCOUNT_ID}/g" databricks.yml
+          databricks bundle deploy --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
+
+      - name: Instalar dependencias Python
+        run: poetry install --with dev
+
+      - name: Lanzar job Silver en Dev
+        run: |
+          JOB_ID=$(databricks jobs list --output json | python3 -c "
+          import json, sys
+          jobs = json.load(sys.stdin)
+          job = next(j for j in jobs if 'silver' in j['settings']['name'].lower() and 'dev' in j['settings']['name'].lower())
+          print(job['job_id'])
+          ")
+          echo "Job Silver ID: $JOB_ID"
+          databricks jobs run-now $JOB_ID --no-wait=false
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
 
       - name: Tests de integracion (5 micro-batches con linaje real)
-        run: |
-          pip install poetry
-          poetry install --with dev
-          poetry run pytest tests/integration/ --env=dev --timeout=300 -m integration
+        run: poetry run pytest tests/integration/ -m integration --timeout=300 --no-cov
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DEV }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DEV }}
+          AWS_DEFAULT_REGION: eu-west-1
+          ENVIRONMENT: dev
+          LINEAGE_BUCKET: ${{ secrets.LINEAGE_BUCKET_DEV }}
 
   # ── ETAPA 3: deploy-pre — en rama release/* ───────────────────────────────
   deploy-pre:
@@ -126,7 +157,10 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Pre
-        run: databricks bundle deploy --target pre
+        run: |
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g" databricks.yml
+          databricks bundle deploy --target pre
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PRE }}
@@ -161,7 +195,10 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Prod
-        run: databricks bundle deploy --target prod
+        run: |
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g" databricks.yml
+          databricks bundle deploy --target prod
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PROD }}

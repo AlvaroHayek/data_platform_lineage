@@ -131,6 +131,9 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PRE }}
 
+      - name: Instalar dependencias Python
+        run: poetry install --with dev
+
       - name: Smoke test (SLAs durante 30 minutos)
         run: |
           sleep 300  # Esperar 5 minutos para que el pipeline genere datos
@@ -138,6 +141,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PRE }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PRE }}
+          AWS_DEFAULT_REGION: eu-west-1
 
   # ── ETAPA 4: deploy-prod — en merge a main, con aprobacion manual ─────────
   deploy-prod:

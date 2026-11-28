@@ -176,6 +176,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+          AWS_DEFAULT_REGION: eu-west-1
 
       - name: Promover al 100% si metricas dentro de SLA
         run: poetry run python scripts/canary_promote.py --pct=100

@@ -104,6 +104,21 @@ jobs:
       - name: Instalar dependencias Python
         run: poetry install --with dev
 
+      - name: Lanzar job Silver en Dev
+        run: |
+          JOB_ID=$(databricks jobs list --output json | python3 -c "
+          import json, sys
+          jobs = json.load(sys.stdin)
+          job = next(j for j in jobs['jobs'] if 'silver' in j['settings']['name'].lower())
+          print(job['job_id'])
+          ")
+          RUN_ID=$(databricks jobs run-now --job-id $JOB_ID --output json | python3 -c "import json,sys; print(json.load(sys.stdin)['run_id'])")
+          echo "Esperando a que el job Silver termine..."
+          databricks runs wait --run-id $RUN_ID
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
+
       - name: Tests de integracion (5 micro-batches con linaje real)
         run: poetry run pytest tests/integration/ -m integration --timeout=300 --no-cov
         env:

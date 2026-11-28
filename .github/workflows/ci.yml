@@ -97,7 +97,8 @@ jobs:
 
       - name: Desplegar en Dev
         run: |
-          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${ACCOUNT_ID}/g" databricks.yml
           databricks bundle deploy --target dev
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
@@ -152,7 +153,8 @@ jobs:
 
       - name: Desplegar en Pre
         run: |
-          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g" databricks.yml
           databricks bundle deploy --target pre
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
@@ -189,7 +191,8 @@ jobs:
 
       - name: Desplegar en Prod
         run: |
-          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g" databricks.yml
           databricks bundle deploy --target prod
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}

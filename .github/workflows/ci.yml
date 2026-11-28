@@ -96,7 +96,9 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Dev
-        run: databricks bundle deploy --target dev
+        run: |
+          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          databricks bundle deploy --target dev
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
@@ -149,7 +151,9 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Pre
-        run: databricks bundle deploy --target pre
+        run: |
+          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          databricks bundle deploy --target pre
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PRE }}
@@ -184,7 +188,9 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Prod
-        run: databricks bundle deploy --target prod
+        run: |
+          sed -i 's/<AWS_ACCOUNT_ID>/${{ secrets.AWS_ACCOUNT_ID }}/g' databricks.yml
+          databricks bundle deploy --target prod
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PROD }}

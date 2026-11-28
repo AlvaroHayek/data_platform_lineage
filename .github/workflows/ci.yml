@@ -108,7 +108,7 @@ jobs:
   deploy-pre:
     name: Deploy a Pre + Smoke Test
     needs: ci
-    if: startsWith(github.ref, 'refs/heads/release/')
+    if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
     environment: preproduction
     steps:

@@ -95,6 +95,11 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
+      - name: Debug databricks.yml
+        run: |
+          echo "Account ID: ${{ secrets.AWS_ACCOUNT_ID }}"
+          grep -n "AWS_ACCOUNT_ID\|s3://" databricks.yml | head -20
+
       - name: Desplegar en Dev
         run: |
           ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"

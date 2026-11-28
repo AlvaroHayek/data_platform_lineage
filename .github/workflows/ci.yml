@@ -166,13 +166,16 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PROD }}
 
+      - name: Instalar dependencias Python
+        run: poetry install --with dev
+
       - name: Canary deployment (10% trafico, 10 minutos)
         run: |
-          python scripts/canary_deploy.py --pct=10 --duration=600
-          python scripts/verify_canary_metrics.py --env=prod
+          poetry run python scripts/canary_deploy.py --pct=10 --duration=600
+          poetry run python scripts/verify_canary_metrics.py --env=prod
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
 
       - name: Promover al 100% si metricas dentro de SLA
-        run: python scripts/canary_promote.py --pct=100
+        run: poetry run python scripts/canary_promote.py --pct=100

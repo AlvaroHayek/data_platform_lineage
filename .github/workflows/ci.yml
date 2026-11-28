@@ -100,6 +100,13 @@ jobs:
           echo "Account ID: ${{ secrets.AWS_ACCOUNT_ID }}"
           grep -n "AWS_ACCOUNT_ID\|s3://" databricks.yml | head -20
 
+      - name: Debug sed
+        run: |
+          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
+          echo "Longitud account ID: ${#ACCOUNT_ID}"
+          sed -i "s/<AWS_ACCOUNT_ID>/${ACCOUNT_ID}/g" databricks.yml
+          grep "s3://" databricks.yml | head -5
+
       - name: Desplegar en Dev
         run: |
           ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"

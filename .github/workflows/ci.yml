@@ -79,30 +79,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar Poetry
+        run: pip install poetry==${{ env.POETRY_VERSION }}
+
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
 
-      - name: Configurar Databricks CLI
+      - name: Instalar Databricks CLI
         run: |
-          pip install databricks-cli
-          databricks configure --token <<EOF
-          ${{ secrets.DATABRICKS_HOST_DEV }}
-          ${{ secrets.DATABRICKS_TOKEN_DEV }}
-          EOF
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Desplegar en Dev
         run: databricks bundle deploy --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
+
+      - name: Instalar dependencias Python
+        run: poetry install --with dev
 
       - name: Tests de integracion (5 micro-batches con linaje real)
-        run: |
-          pip install poetry
-          poetry install --with dev
-          poetry run pytest tests/integration/ --env=dev --timeout=300 -m integration
+        run: poetry run pytest tests/integration/ --env=dev --timeout=300 -m integration
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DEV }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DEV }}
+          AWS_DEFAULT_REGION: eu-west-1
 
   # ── ETAPA 3: deploy-pre — en rama release/* ───────────────────────────────
   deploy-pre:

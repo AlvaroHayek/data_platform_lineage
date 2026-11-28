@@ -100,13 +100,6 @@ jobs:
           echo "Account ID: ${{ secrets.AWS_ACCOUNT_ID }}"
           grep -n "AWS_ACCOUNT_ID\|s3://" databricks.yml | head -20
 
-      - name: Debug sed
-        run: |
-          ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
-          echo "Longitud account ID: ${#ACCOUNT_ID}"
-          sed -i "s/<AWS_ACCOUNT_ID>/${ACCOUNT_ID}/g" databricks.yml
-          grep "s3://" databricks.yml | head -5
-
       - name: Desplegar en Dev
         run: |
           ACCOUNT_ID="${{ secrets.AWS_ACCOUNT_ID }}"
@@ -124,7 +117,7 @@ jobs:
           JOB_ID=$(databricks jobs list --output json | python3 -c "
           import json, sys
           jobs = json.load(sys.stdin)
-          job = next(j for j in jobs if 'silver' in j['settings']['name'].lower())
+          job = next(j for j in jobs if 'silver' in j['settings']['name'].lower() and 'dev' in j['settings']['name'].lower())
           print(job['job_id'])
           ")
           echo "Job Silver ID: $JOB_ID"

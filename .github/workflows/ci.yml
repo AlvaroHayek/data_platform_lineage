@@ -139,7 +139,7 @@ jobs:
   deploy-pre:
     name: Deploy a Pre + Smoke Test
     needs: ci
-    if: startsWith(github.ref, 'refs/heads/release/')
+    if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
     environment: preproduction
     steps:
@@ -165,13 +165,17 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PRE }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PRE }}
 
+      - name: Instalar dependencias Python
+        run: poetry install --with dev
+
       - name: Smoke test (SLAs durante 30 minutos)
         run: |
           sleep 300  # Esperar 5 minutos para que el pipeline genere datos
-          python tests/smoke/verify_sla.py --env=pre --duration-minutes=30
+          poetry run python tests/smoke/verify_sla.py --env=pre --duration-minutes=30
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PRE }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PRE }}
+          AWS_DEFAULT_REGION: eu-west-1
 
   # ── ETAPA 4: deploy-prod — en merge a main, con aprobacion manual ─────────
   deploy-prod:

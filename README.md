@@ -135,5 +135,4 @@ push a cualquier rama → CI (lint + tests + cobertura 80%)
 ```
 
 ## Autor
-
-Desarrollado como Trabajo de Fin de Máster — Big Data, Universidad Europea de Valencia.
+Álvaro Hayek Alfonso - Data Scientist

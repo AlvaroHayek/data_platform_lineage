@@ -1,63 +1,139 @@
-# Databricks CLI
+# Data Platform Lineage
 
-[![build](https://github.com/databricks/cli/workflows/build/badge.svg?branch=main)](https://github.com/databricks/cli/actions?query=workflow%3Abuild+branch%3Amain)
+![CI/CD](https://github.com/AlvaroHayek/data_platform_lineage/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.10-blue)
+![Databricks](https://img.shields.io/badge/Databricks-Asset%20Bundles-orange)
+![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20CloudWatch-yellow)
 
-Documentation is available at https://docs.databricks.com/dev-tools/cli/databricks-cli.html.
+Plataforma de **observabilidad y linaje de datos en tiempo real** con arquitectura medallion (Bronze/Silver/Gold) sobre AWS S3 y Databricks. Implementa trazabilidad automática de cada micro-batch de Spark Structured Streaming mediante el patrón Observer (`StreamingQueryListener`).
 
-## Installation
+## Arquitectura
 
-This CLI is packaged as a dependency-free binary executable and may be located in any directory.
-See https://github.com/databricks/cli/releases for releases and
-the [Databricks documentation](https://docs.databricks.com/en/dev-tools/cli/install.html) for detailed information about installing the CLI.
-
-------
-### Homebrew
-
-We maintain a [Homebrew tap](https://github.com/databricks/homebrew-tap) for installing the Databricks CLI. You can find instructions for how to install, upgrade and downgrade the CLI using Homebrew [here](https://github.com/databricks/homebrew-tap/blob/main/README.md).
-
-------
-### Docker
-You can use the CLI via a Docker image by pulling the image from `ghcr.io`. You can find all available versions
-at: https://github.com/databricks/cli/pkgs/container/cli.
 ```
-docker pull ghcr.io/databricks/cli:latest
-```
-
-Example of how to run the CLI using the Docker image. More documentation is available at https://docs.databricks.com/dev-tools/bundles/airgapped-environment.html.
-```
-docker run -e DATABRICKS_HOST=$YOUR_HOST_URL -e DATABRICKS_TOKEN=$YOUR_TOKEN ghcr.io/databricks/cli:latest current-user me
+Raw Data      →   Bronze (Delta)   →   Silver (Delta)   →   Gold (Delta)
+(S3 JSON)         append-only          dedup + cast          revenue agg
+                       |                    |                    |
+                       └────────────────────┴────────────────────┘
+                                            |
+                               StreamingQueryListener
+                                (Observer Pattern)
+                                            |
+                   ┌────────────────────────┼────────────────────┐
+                   │                        │                    │
+            Delta Table             CloudWatch Metrics      S3 Lineage
+         workspace.lineage.events    (batch_duration_ms)      Store
 ```
 
-## Authentication
+## Tech Stack
 
-This CLI follows the Databricks Unified Authentication principles.
+| Tecnología | Uso |
+|---|---|
+| Apache Spark (Structured Streaming) | Procesamiento de datos en tiempo real |
+| Delta Lake | Almacenamiento ACID con time travel |
+| AWS S3 | Data lake (Bronze/Silver/Gold) |
+| AWS CloudWatch | Métricas de observabilidad |
+| Databricks Asset Bundles | Despliegue declarativo de jobs |
+| Unity Catalog | Gobernanza de datos y external locations |
+| GitHub Actions | CI/CD con 4 etapas |
+| Poetry | Gestión de dependencias |
 
-You can find a detailed description at https://github.com/databricks/databricks-sdk-go#authentication.
+## Features
 
-## Stability Policy
+- **Lineage automático**: cada micro-batch genera un `LineageEvent` con filas leídas, escritas, eliminadas por watermark/dedup/schema y duración
+- **Circuit breaker**: el emitter tiene reintentos con backoff exponencial y circuit breaker para fallos de S3
+- **Watermarks y deduplicación**: el job Silver aplica watermark por `event_time` y deduplica por `order_id`
+- **Validación de schema**: cada `LineageEvent` se valida contra un JSON Schema (Draft 7)
+- **SLA monitoring**: smoke tests verifican p95 de duración < 90s y batch_status = 0
+- **Canary deployment**: el deploy a prod dirige el 10% del tráfico durante 600s antes de promover al 100%
+- **Cobertura mínima del 80%**: verificada en cada merge con pytest-cov
 
-### Feature stability
+## Estructura del Repositorio
 
-Commands and flags are stable by default and will not break within a major version.
+```
+data_platform_lineage/
+├── src/
+│   ├── jobs/
+│   │   ├── bronze_job.py          # Ingesta raw JSON → Delta Bronze
+│   │   ├── silver_job.py          # Transformaciones y dedup → Delta Silver
+│   │   └── gold_job.py            # Agregaciones → Delta Gold
+│   ├── lineage/
+│   │   ├── emitter.py             # StreamingQueryListener (Observer)
+│   │   ├── models.py              # LineageEvent dataclass
+│   │   ├── delta_writer.py        # Escritura en workspace.lineage.events
+│   │   ├── s3_writer.py           # Escritura de LineageEvents en S3
+│   │   └── cloudwatch.py          # Publicación de métricas a CloudWatch
+│   └── observability/
+│       └── alarms.py              # CloudWatch Alarms (RF-O07, RF-O10)
+├── tests/
+│   ├── unit/                      # Tests unitarios con mocks
+│   ├── integration/               # Tests con AWS real (deploy-dev)
+│   └── smoke/                     # Verificación de SLAs (deploy-pre)
+├── scripts/
+│   ├── canary_deploy.py           # Canary deployment 10% → 100%
+│   └── verify_canary_metrics.py   # Verificación de métricas en prod
+├── docs/schemas/
+│   └── lineage_event_schema.json  # JSON Schema del LineageEvent
+├── databricks.yml                 # Asset Bundle (dev/pre/prod targets)
+└── .github/workflows/ci.yml       # Pipeline CI/CD 4 etapas
+```
 
-Some features are unstable and may change in any MINOR release:
+## Ejecución Local (Tests Unitarios)
 
-- Commands and flags marked **Beta** or **Private Preview** in their `--help` output.
-- Commands in the `databricks experimental` group.
+```bash
+git clone https://github.com/AlvaroHayek/data_platform_lineage.git
+cd data_platform_lineage
+pip install poetry==1.7.1
+poetry install --with dev
+poetry run pytest tests/unit/ --cov=src --cov-fail-under=80
+```
 
-### Versioning
+## Despliegue en Databricks
 
-The CLI follows [Semantic Versioning](https://semver.org) (`MAJOR.MINOR.PATCH`):
+**1. Configura las credenciales AWS en Databricks Secrets:**
 
-- `MAJOR` is incremented for breaking changes to **stable** features.
-- `MINOR` is incremented for new features and for breaking changes to **unstable** features.
-- `PATCH` is incremented for backward-compatible bug fixes, security fixes, and dependency updates.
+```bash
+databricks secrets create-scope aws
+databricks secrets put-secret aws access_key_id --string-value <tu_key>
+databricks secrets put-secret aws secret_access_key --string-value <tu_secret>
+```
 
-Databricks may ship a breaking change to a stable feature without a major version bump in exceptional circumstances where waiting for the next major version would itself cause greater harm: an active security incident, a legal or compliance requirement, or a regression introduced in the current major version. Any such exceptional change is announced in the release notes.
+**2. Sustituye el placeholder del account ID:**
 
-### Security patches
+```bash
+sed -i 's/<AWS_ACCOUNT_ID>/TU_ACCOUNT_ID/g' databricks.yml
+```
 
-Security patches ship on the current release, and on specific older versions listed in [`SECURITY.md`](./SECURITY.md). The CLI does not currently offer a broader long-term support commitment.
+**3. Despliega y ejecuta:**
 
-## Privacy Notice
-Databricks CLI use is subject to the [Databricks License](https://github.com/databricks/cli/blob/main/LICENSE) and [Databricks Privacy Notice](https://www.databricks.com/legal/privacynotice), including any Usage Data provisions.
+```bash
+databricks bundle deploy --target dev
+databricks bundle run bronze_orders --target dev
+databricks bundle run silver_commerce_orders --target dev
+databricks bundle run gold_commerce_revenue_hourly --target dev
+```
+
+**4. Consulta el linaje generado:**
+
+```sql
+SELECT job_name, batch_id, status, rows_read, rows_written, batch_duration_ms
+FROM workspace.lineage.events
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+## CI/CD Pipeline
+
+```
+push a cualquier rama → CI (lint + tests + cobertura 80%)
+                              |
+              ┌───────────────┼──────────────────┐
+              ▼               ▼                  ▼
+         (develop)      (release/*)           (main)
+        deploy-dev       deploy-pre          deploy-prod
+     + integration    + smoke tests       + canary 10%/600s
+         tests           30 min            → 100% si OK
+```
+
+## Autor
+
+Desarrollado como Trabajo de Fin de Máster — Big Data, Universidad Europea de Valencia.

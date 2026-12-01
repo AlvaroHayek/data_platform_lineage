@@ -36,7 +36,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
+              - /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: bronze_test
           python_wheel_task:
@@ -59,7 +59,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
+              - /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: bronze
           python_wheel_task:
@@ -83,8 +83,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
-      tasks:
+              - /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
         - task_key: silver_task
           python_wheel_task:
             package_name: data_platform_lineage
@@ -106,7 +105,7 @@ resources:
           spec:
             client: "1"
             dependencies:
-              - /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/data-platform-lineage/dev/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl      
+              - /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
       tasks:
         - task_key: gold_task
           python_wheel_task:
@@ -128,7 +127,6 @@ targets:
     workspace:
       host: https://dbc-5ac4738c-bff6.cloud.databricks.com
       auth_type: pat
-      workspace_id: 7474650343022079
     variables:
       environment: dev
       cloudwatch_namespace: DataPlatform/Streaming/Dev
@@ -138,8 +136,7 @@ targets:
     workspace:
       host: https://dbc-5ac4738c-bff6.cloud.databricks.com
       auth_type: pat
-      workspace_id: 7474650343022079
-      root_path: /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       environment: pre
       cloudwatch_namespace: DataPlatform/Streaming/Pre
@@ -149,8 +146,7 @@ targets:
     workspace:
       host: https://dbc-5ac4738c-bff6.cloud.databricks.com
       auth_type: pat
-      workspace_id: 7474650343022079
-      root_path: /Workspace/Users/alvarohayekofficialworkspace@gmail.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       environment: prod
       cloudwatch_namespace: DataPlatform/Streaming/Prod

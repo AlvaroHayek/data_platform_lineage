@@ -2,7 +2,7 @@
 name = "data_platform_lineage"
 version = "1.0.1"
 description = "Plataforma de observabilidad y linaje de datos en tiempo real"
-authors = ["TFM Big Data - Universidad Europea de Valencia"]
+authors = ["Álvaro Hayek Alfonso"]
 readme = "README.md"
 packages = [
   {include = "jobs", from = "src"},

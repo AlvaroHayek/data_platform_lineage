@@ -84,6 +84,7 @@ resources:
             client: "1"
             dependencies:
               - /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}/files/dist/data_platform_lineage-1.0.1-py3-none-any.whl
+      tasks:
         - task_key: silver_task
           python_wheel_task:
             package_name: data_platform_lineage

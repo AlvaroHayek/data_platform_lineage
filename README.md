@@ -39,13 +39,13 @@ Raw Data      →   Bronze (Delta)   →   Silver (Delta)   →   Gold (Delta)
 
 ## Features
 
-- **Lineage automático**: cada micro-batch genera un `LineageEvent` con filas leídas, escritas, eliminadas por watermark/dedup/schema y duración
-- **Circuit breaker**: el emitter tiene reintentos con backoff exponencial y circuit breaker para fallos de S3
-- **Watermarks y deduplicación**: el job Silver aplica watermark por `event_time` y deduplica por `order_id`
-- **Validación de schema**: cada `LineageEvent` se valida contra un JSON Schema (Draft 7)
-- **SLA monitoring**: smoke tests verifican p95 de duración < 90s y batch_status = 0
-- **Canary deployment**: el deploy a prod dirige el 10% del tráfico durante 600s antes de promover al 100%
-- **Cobertura mínima del 80%**: verificada en cada merge con pytest-cov
+- **Lineage automático**: cada micro-batch genera un `LineageEvent` con filas leídas, escritas, eliminadas por watermark/dedup/schema y duración.
+- **Circuit breaker**: el emitter tiene reintentos con backoff exponencial y circuit breaker para fallos de S3.
+- **Watermarks y deduplicación**: el job Silver aplica watermark por `event_time` y deduplica por `order_id`.
+- **Validación de schema**: cada `LineageEvent` se valida contra un JSON Schema (Draft 7).
+- **SLA monitoring**: smoke tests verifican p95 de duración < 90s y batch_status = 0.
+- **Canary deployment**: el deploy a prod dirige el 10% del tráfico durante 600s antes de promover al 100%.
+- **Cobertura mínima del 80%**: verificada en cada merge con pytest-cov.
 
 ## Estructura del Repositorio
 
